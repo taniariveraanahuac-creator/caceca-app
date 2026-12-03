@@ -1160,7 +1160,7 @@ function header(){
    <div class="inst"><div class="u">Universidad Anáhuac Cancún, Escuela Internacional de Negocios</div><h1>Seguimiento de acreditación CACECA 2026–2031</h1>
    <div class="s">LADE, LME, LNI y LFCP. Dictamen de marzo de 2026; el primer seguimiento pide al menos el 40 % atendido. Visita: ${fmt(S.settings.visit||'2027-10-09')}${(S.settings.visitOk)?'':' <b>⚠ cae en sábado: confirmar la fecha con CACECA</b>'}</div></div>
    <div class="hact">${SESS?`<span class="who">${who}</span><span class="saved" id="saved"></span>`:''}
-   <button class="btn gh sm" data-a="how">▶ Cómo funciona</button><button class="btn gh sm" data-a="deck">🎞 Presentación</button>
+   ${SESS?`<button class="btn gh sm" data-a="portada" title="Ver la portada del proyecto">🏠 Portada</button>${(isLeader()||isAud())?'<button class="btn gh sm" data-a="reportes" title="Generar reportes y documentos">🧾 Reportes</button>':''}`:''}<button class="btn gh sm" data-a="how">▶ Cómo funciona</button><button class="btn gh sm" data-a="deck">🎞 Presentación</button>
    <label class="sr" for="skin">Tema de colores</label><select id="skin" class="skin" data-a="skin">${SKINS.map(([k,l])=>`<option value="${k}" ${document.documentElement.dataset.skin===k?'selected':''}>${l.replace('Tema: ','🎨 ')}</option>`).join('')}</select>
    <button class="btn gh sm" data-a="theme" aria-label="${document.documentElement.dataset.theme==='dark'?'Cambiar a tema claro':'Cambiar a tema oscuro'}" title="Tema claro u oscuro">🌓</button>
    ${SESS?'<button class="btn gh sm" data-a="logout">Cerrar sesión</button>':''}</div></div>`;
@@ -1183,7 +1183,7 @@ function render(){
   if(window.__ROLE&&!SESS)SESS={role:window.__ROLE};
   if(!S.keys.LIDER&&!window.__ROLE&&!window.__SBMODE){m.innerHTML=setupView();return}
   document.body.classList.toggle('in-app',!!SESS);
-  if(!SESS){$('#hdr').classList.add('hide');m.classList.add('ld-full');m.innerHTML=landingView();drawHow('in');iconize(m);return}
+  if(!SESS||LDVIEW){$('#hdr').classList.add('hide');m.classList.add('ld-full');m.innerHTML=landingView();drawHow('in');iconize(m);return}
   $('#hdr').classList.remove('hide');m.classList.remove('ld-full');
   const slow=Object.entries(LOADED).filter(([k,v])=>v==='slow'||v==='err').map(([k])=>k);
   const banner=slow.length?`<div class="warnbox" style="margin-bottom:12px">⚠ Algunos datos no se han podido cargar todavía (${slow.join(', ')}). Lo que ves puede estar desactualizado.</div>`:'';
@@ -1924,6 +1924,7 @@ const ICO={
  mail:'<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3.5 6.5l8.5 6 8.5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>',
  phone:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h3l2 5-2.5 1.5a11 11 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A16 16 0 0 1 3 6a3 3 0 0 1 3-3z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>'};
 const LSEC=[['l-inicio','Inicio'],['l-nosotros','Cómo funciona'],['l-equipo','Equipo'],['l-programas','Programas'],['l-calendario','Calendario'],['l-contacto','Contacto']];
+let LDVIEW=false;
 function landingView(){
   const st=S.settings||{},leader=st.leader||'Mtra. Tania Rivera Lozano';
   const per=Object.values(S.periods).length?Object.values(S.periods):Object.values(PERIODS_BASE);
@@ -1942,7 +1943,10 @@ function landingView(){
       <h1 id="ld-h1">Seguimiento de acreditación CACECA</h1>
       <p class="ld-lead">Un solo plan para las cuatro licenciaturas de la Escuela de Negocios: atienden las recomendaciones de su dictamen, suben sus evidencias y ven su avance hacia el primer seguimiento.</p>
       <div class="ld-stats"><div><b>178</b><span>recomendaciones</span></div><div><b>${totMeta}</b><span>meta del 40 %</span></div><div><b>${totAp}</b><span>aprobadas hoy</span></div></div></div>
-    <form class="ld-form" data-f="${window.__SBMODE?'sblogin':'login'}" id="l-acceso" aria-labelledby="ld-acc"><h2 id="ld-acc">Entra a tu apartado</h2>
+    ${SESS?`<div class="ld-form" id="l-acceso"><h2>Ya estás dentro</h2>
+      <p style="color:var(--mut);font-size:14px;margin:0 0 14px">Sesión abierta como <b>${esc(SESS.role==='LIDER'?'Líder del proyecto':SESS.role==='AUD'?'Auditora de evidencias':SESS.role==='OBS'?'Observador de evidencias':'Coordinación '+SESS.role)}</b>.</p>
+      <button type="button" class="btn pri ld-submit" data-a="volver">Volver a mi panel</button>
+      <button type="button" class="ld-help" data-a="tut">Ver cómo funciona</button></div>`:`<form class="ld-form" data-f="${window.__SBMODE?'sblogin':'login'}" id="l-acceso" aria-labelledby="ld-acc"><h2 id="ld-acc">Entra a tu apartado</h2>
       ${window.__SBMODE?`<p style="color:var(--mut);font-size:13.5px;margin:0 0 10px">Con tu correo institucional y la contraseña que te dio la Líder.</p>
       <label class="lbl" for="lmail">Correo</label><input id="lmail" type="email" autocomplete="username" required aria-describedby="lerr">
       <label class="lbl" for="lk">Contraseña</label><input id="lk" type="password" autocomplete="current-password" required aria-describedby="lerr">
@@ -1951,7 +1955,7 @@ function landingView(){
       <label class="lbl" for="lk">Clave de acceso${LROLE?'':' (primero elige tu apartado)'}</label><input id="lk" type="password" autocomplete="current-password" ${LROLE?'':'disabled'} aria-describedby="lerr">
       <div id="lerr" class="errbox hide" role="alert" style="margin-top:10px"></div>
       <button class="btn pri ld-submit" ${LROLE?'':'disabled'}>Entrar</button>`}
-      <button type="button" class="ld-help" data-a="tut">¿Primera vez? Ver cómo funciona</button></form>
+      <button type="button" class="ld-help" data-a="tut">¿Primera vez? Ver cómo funciona</button></form>`}
   </div></section>
 
   <section class="ld-band" aria-label="Cómo trabajamos"><div class="ld-wrap ld-3">
@@ -2015,6 +2019,9 @@ document.addEventListener('click',async e=>{
   case 'theme':{const th=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=th;try{localStorage.setItem('caceca_theme',th)}catch(_){}return}
   case 'logout':if(window.salir){window.salir();return}SESS=null;VPROG=null;VIEW='inicio';LROLE='';try{sessionStorage.removeItem('caceca_sess')}catch(_){}render();window.scrollTo({top:0});return;
   case 'lrole':LROLE=b.dataset.r;render();setTimeout(()=>{const k=$('#lk');k&&k.focus({preventScroll:true})},20);return;
+  case 'portada':LDVIEW=true;window.scrollTo(0,0);render();return;
+  case 'volver':LDVIEW=false;window.scrollTo(0,0);render();return;
+  case 'reportes':LDVIEW=false;VIEW='comunica';CM.tab='reporte';window.scrollTo(0,0);render();return;
   case 'bztab':BZTAB=b.dataset.k;render();return;
   case 'bzdel':try{await DB.doc('comments/'+BZPROG+'/buzon/'+b.dataset.id).set({t:'del',at:Date.now()})}catch(_){toast('No se pudo quitar.',1)}return;
   case 'cmtab':CM.tab=b.dataset.k;render();return;
