@@ -641,40 +641,6 @@ window.SUPABASE_ANON_KEY = "sb_publishable_q3EChsgLTKJUg9IPOF_XxA_OSsnpmbh";
   var sb = window.supabase.createClient(URL_, KEY_);
   var ME = null, PROF = null;
 
-  /* ---------- Inicio de sesión ---------- */
-  function login() {
-    return new Promise(function (resolve) {
-      var w = document.createElement('div');
-      w.setAttribute('style', 'position:fixed;inset:0;z-index:99999;background:linear-gradient(160deg,#0A1128,#1B2A52);display:grid;place-items:center;padding:20px;font-family:Inter,system-ui,sans-serif');
-      w.innerHTML =
-        '<form style="background:#fff;padding:30px;border-radius:18px;width:min(100%,390px);box-shadow:0 24px 60px rgba(0,0,0,.35)">' +
-        '<h2 style="font-family:\'Space Grotesk\',system-ui;margin:0 0 2px;font-size:23px;color:#1B2433">Seguimiento CACECA</h2>' +
-        '<p style="color:#5B6472;font-size:13.5px;margin:0 0 18px">Escuela Internacional de Negocios · Anáhuac Cancún</p>' +
-        '<label style="font-size:13px;font-weight:700;color:#1B2433">Correo</label>' +
-        '<input name="e" type="email" required autocomplete="username" style="width:100%;box-sizing:border-box;padding:11px;margin:5px 0 13px;border:1px solid #E2DBCF;border-radius:10px;font-size:15px">' +
-        '<label style="font-size:13px;font-weight:700;color:#1B2433">Contraseña</label>' +
-        '<input name="p" type="password" required autocomplete="current-password" style="width:100%;box-sizing:border-box;padding:11px;margin:5px 0 16px;border:1px solid #E2DBCF;border-radius:10px;font-size:15px">' +
-        '<button style="width:100%;padding:12px;background:#E8551E;color:#fff;border:0;border-radius:10px;font-weight:700;font-size:15px;cursor:pointer">Entrar</button>' +
-        '<div data-err style="color:#B3261E;font-size:13px;margin-top:12px"></div>' +
-        '</form>';
-      document.body.appendChild(w);
-      w.querySelector('form').addEventListener('submit', function (ev) {
-        ev.preventDefault();
-        var f = ev.target, b = f.querySelector('button'), er = f.querySelector('[data-err]');
-        b.disabled = true; b.textContent = 'Entrando…'; er.textContent = '';
-        sb.auth.signInWithPassword({ email: f.e.value.trim(), password: f.p.value }).then(function (r) {
-          if (r.error) {
-            er.textContent = r.error.message === 'Invalid login credentials'
-              ? 'Correo o contraseña incorrectos.'
-              : 'No se pudo entrar: ' + r.error.message;
-            b.disabled = false; b.textContent = 'Entrar'; return;
-          }
-          w.remove(); resolve(r.data.user);
-        });
-      });
-    });
-  }
-
   /* ---------- Errores con los códigos que la app entiende ---------- */
   function mapErr(e) {
     var m = (e && e.message) || '';
@@ -790,31 +756,39 @@ window.SUPABASE_ANON_KEY = "sb_publishable_q3EChsgLTKJUg9IPOF_XxA_OSsnpmbh";
   };
 
   /* ---------- Arranque ---------- */
-  (function boot() {
-    sb.auth.getSession().then(function (r) {
-      var s = r.data && r.data.session;
-      return s ? s.user : login();
-    }).then(function (u) {
-      ME = u;
-      return sb.from('profiles').select('id,name,role').eq('id', u.id).maybeSingle();
-    }).then(function (r) {
-      PROF = (r && r.data) || { role: 'LECTURA', name: 'Participante' };
+  function definirClaude() {
+    window.claude = {
+      use: function (q) {
+        if (q === 'db') return Promise.resolve(db);
+        if (q === 'assets') return Promise.resolve(assets);
+        if (q === 'user') return Promise.resolve(user);
+        return Promise.reject(new Error('no disponible'));
+      }
+    };
+  }
+
+  /* La portada llama a esto desde su formulario de acceso. */
+  window.sbLogin = function (correo, clave) {
+    return sb.auth.signInWithPassword({ email: correo, password: clave }).then(function (r) {
+      if (r.error) {
+        throw new Error(r.error.message === 'Invalid login credentials'
+          ? 'Correo o contraseña incorrectos.' : r.error.message);
+      }
+      location.reload();
+    });
+  };
+
+  sb.auth.getSession().then(function (r) {
+    var s = r.data && r.data.session;
+    if (!s) { definirClaude(); return; }          // sin sesión: se muestra la portada
+    ME = s.user;
+    return sb.from('profiles').select('id,name,role').eq('id', ME.id).maybeSingle().then(function (q) {
+      PROF = (q && q.data) || { role: 'LECTURA', name: 'Participante' };
       window.__ROLE = PROF.role;
       window.__PERFIL = PROF;
-      window.claude = {
-        use: function (q) {
-          if (q === 'db') return Promise.resolve(db);
-          if (q === 'assets') return Promise.resolve(assets);
-          if (q === 'user') return Promise.resolve(user);
-          return Promise.reject(new Error('no disponible'));
-        }
-      };
-    }).catch(function (e) {
-      pantalla('No se pudo conectar',
-        '<p>' + ((e && e.message) || 'Error desconocido') + '</p>' +
-        '<p style="color:#5B6472;font-size:14px">Verifica que corriste <b>setup.sql</b> en Supabase y que config.js tiene los datos correctos.</p>');
+      definirClaude();
     });
-  })();
+  }).catch(function () { definirClaude(); });
 
   /* Cerrar sesión desde la app */
   window.salir = function () { sb.auth.signOut().then(function () { location.reload(); }); };
@@ -1204,9 +1178,9 @@ function render(){
   const m=$('#main');$('#hdr').classList.remove('hide');m.classList.remove('ld-full');
   if(LOADED.none){m.innerHTML=`<div class="login"><div class="lcard"><h2>🔌 Sin conexión a los datos</h2><p>${window.__SBMODE?"No se pudo conectar con la base de datos de Supabase. Revisa tu conexión a internet y recarga la página.":"Esta app guarda la información en la base de datos del artefacto. Ábrela desde <b>claude.ai</b> con tu sesión iniciada. Si ya lo hiciste, recarga la página."}</p></div></div>`;return}
   if(!LOADED.cfg){m.innerHTML=`<div class="login"><div class="lcard"><h2>Cargando…</h2><p>Conectando con la base de datos del seguimiento.</p></div></div>`;return}
-  if(LOADED.cfg==='err'){m.innerHTML=`<div class="login"><div class="lcard"><div class="errbox">No se pudo leer la configuración. Revisa tu conexión o pide a la Líder que te comparta el artefacto.</div></div></div>`;return}
+  if(LOADED.cfg==='err'&&!window.__SBMODE){m.innerHTML=`<div class="login"><div class="lcard"><div class="errbox">No se pudo leer la configuración. Revisa tu conexión o pide a la Líder que te comparta el artefacto.</div></div></div>`;return}
   if(window.__ROLE&&!SESS)SESS={role:window.__ROLE};
-  if(!S.keys.LIDER&&!window.__ROLE){m.innerHTML=setupView();return}
+  if(!S.keys.LIDER&&!window.__ROLE&&!window.__SBMODE){m.innerHTML=setupView();return}
   document.body.classList.toggle('in-app',!!SESS);
   if(!SESS){$('#hdr').classList.add('hide');m.classList.add('ld-full');m.innerHTML=landingView();drawHow('in');iconize(m);return}
   $('#hdr').classList.remove('hide');m.classList.remove('ld-full');
@@ -1967,11 +1941,15 @@ function landingView(){
       <h1 id="ld-h1">Seguimiento de acreditación CACECA</h1>
       <p class="ld-lead">Un solo plan para las cuatro licenciaturas de la Escuela de Negocios: atienden las recomendaciones de su dictamen, suben sus evidencias y ven su avance hacia el primer seguimiento.</p>
       <div class="ld-stats"><div><b>178</b><span>recomendaciones</span></div><div><b>${totMeta}</b><span>meta del 40 %</span></div><div><b>${totAp}</b><span>aprobadas hoy</span></div></div></div>
-    <form class="ld-form" data-f="login" id="l-acceso" aria-labelledby="ld-acc"><h2 id="ld-acc">Entra a tu apartado</h2>
-      <div class="roles" role="group" aria-label="Apartado">${R.map(roleBtn).join('')}</div>
+    <form class="ld-form" data-f="${window.__SBMODE?'sblogin':'login'}" id="l-acceso" aria-labelledby="ld-acc"><h2 id="ld-acc">Entra a tu apartado</h2>
+      ${window.__SBMODE?`<p style="color:var(--mut);font-size:13.5px;margin:0 0 10px">Con tu correo institucional y la contraseña que te dio la Líder.</p>
+      <label class="lbl" for="lmail">Correo</label><input id="lmail" type="email" autocomplete="username" required aria-describedby="lerr">
+      <label class="lbl" for="lk">Contraseña</label><input id="lk" type="password" autocomplete="current-password" required aria-describedby="lerr">
+      <div id="lerr" class="errbox hide" role="alert" style="margin-top:10px"></div>
+      <button class="btn pri ld-submit">Entrar</button>`:`<div class="roles" role="group" aria-label="Apartado">${R.map(roleBtn).join('')}</div>
       <label class="lbl" for="lk">Clave de acceso${LROLE?'':' (primero elige tu apartado)'}</label><input id="lk" type="password" autocomplete="current-password" ${LROLE?'':'disabled'} aria-describedby="lerr">
       <div id="lerr" class="errbox hide" role="alert" style="margin-top:10px"></div>
-      <button class="btn pri ld-submit" ${LROLE?'':'disabled'}>Entrar</button>
+      <button class="btn pri ld-submit" ${LROLE?'':'disabled'}>Entrar</button>`}
       <button type="button" class="ld-help" data-a="tut">¿Primera vez? Ver cómo funciona</button></form>
   </div></section>
 
@@ -2170,6 +2148,9 @@ document.addEventListener('change',async e=>{
 });
 document.addEventListener('submit',async e=>{
   const f=e.target;if(!f.dataset.f)return;e.preventDefault();
+  if(f.dataset.f==='sblogin'){const b=f.querySelector('button.pri'),er=$('#lerr');er.classList.add('hide');b.disabled=true;b.textContent='Entrando…';
+    try{await window.sbLogin($('#lmail').value.trim(),$('#lk').value)}catch(e){er.textContent=e.message||'No se pudo entrar.';er.classList.remove('hide');b.disabled=false;b.textContent='Entrar'}
+    return}
   if(f.dataset.f==='bzmsg'){const x=$('#bzt'),t=x.value.trim();if(!t)return;try{await DB.collection('comments/'+BZPROG+'/buzon').add({t:'msg',txt:t,at:Date.now(),by:UID||'',rl:meRoleLabel(),name2:meName(),role:SESS.role});x.value='';audit('Buzón: mensaje',BZPROG,'',t.slice(0,60))}catch(_){toast('No se envió el mensaje. Revisa tu conexión.',1)}return}
   if(f.dataset.f==='bzfile'){const nm=$('#bfn').value.trim(),u=$('#bfu').value.trim(),nt=$('#bfnote').value.trim();if(!nm||!u)return;if(!/^https?:\/\//i.test(u)){toast('El enlace debe empezar con https://',1);$('#bfu').focus();return}try{await DB.collection('comments/'+BZPROG+'/buzon').add({t:'file',name:nm,url:u,note:nt,at:Date.now(),by:UID||'',rl:meRoleLabel(),name2:meName(),role:SESS.role});$('#bfn').value='';$('#bfu').value='';$('#bfnote').value='';audit('Buzón: archivo',BZPROG,'',nm)}catch(_){toast('No se compartió el enlace. Revisa tu conexión.',1)}return}
   if(f.dataset.f==='setup'){const k1=$('#k1').value,k2=$('#k2').value;if(k1.length<10){toast('La clave maestra debe tener al menos 10 caracteres.',1);$('#k1').focus();return}if(k1!==k2){toast('Las dos claves no coinciden. Escríbelas de nuevo.',1);$('#k2').focus();return}
