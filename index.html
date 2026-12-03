@@ -1126,7 +1126,8 @@ function relojCalCard(){
 function printSheet(cuerpo){
   let host=document.getElementById('printsheet');
   if(!host){host=document.createElement('div');host.id='printsheet';document.body.appendChild(host)}
-  host.innerHTML=`<div class="hoja"><pre class="hoja-body">${esc(cuerpo||'')}</pre></div>`;
+  const mb=window.__SBMODE?((window.BLOB_BASE||'')+'membrete.jpg'):MEMBRETE_IMG;
+  host.innerHTML=`<div class="hoja" style="background-image:url(${mb})"><pre class="hoja-body">${esc(cuerpo||'')}</pre></div>`;
   document.body.classList.add('printing');
   setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('printing'),400)},80);
 }
