@@ -77,6 +77,25 @@ a{color:var(--info)}
 .rlist{list-style:none;margin:0;padding:4px 14px 12px 52px;display:flex;flex-direction:column;gap:6px}
 .rfile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line2);border-radius:var(--r2);padding:8px 10px;background:var(--bg)}
 a.btn{text-decoration:none}
+.kbtn kbd,.ckov kbd{font:600 10.5px var(--sans);border:1px solid var(--line);border-bottom-width:2px;border-radius:4px;padding:0 5px;margin-left:6px;color:var(--mut);background:var(--soft)}
+.hmenu{position:relative}.hmenu>summary{list-style:none;cursor:pointer}.hmenu>summary::-webkit-details-marker{display:none}
+.hmpop{position:absolute;right:0;top:calc(100% + 6px);z-index:60;min-width:220px;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:0 12px 28px -10px rgba(0,0,0,.35);padding:6px;display:flex;flex-direction:column;gap:2px}
+.hmi{display:flex;align-items:center;gap:8px;background:none;border:0;border-radius:var(--r2);padding:8px 10px;text-align:left;font-size:14px}.hmi:hover{background:var(--soft)}.hmi .ic{color:var(--mut)}
+.hml{font-size:11.5px;color:var(--mut);padding:6px 10px 2px}.hmpop .skin{margin:0 6px 4px}.hmpop hr{border:0;border-top:1px solid var(--line2);margin:4px 0}
+.drop{transition:border-color .15s,background .15s}.drop .dropic .ic{width:26px;height:26px;color:var(--orT)}.drop .dropt{margin:4px 0 8px}.drop.has input[type=file]{color:transparent;width:8.5em}
+.drop.has{border-style:solid;border-color:var(--ok)}.dragon{outline:2px dashed var(--or);outline-offset:-2px;background:var(--orS)!important}
+.rdrop{display:none;font-size:12px;font-weight:600;color:var(--orT)}.rsubf.dragon .rdrop{display:inline}
+.ckov{position:fixed;inset:0;z-index:200;background:rgba(10,16,20,.45);backdrop-filter:blur(3px);display:none;align-items:flex-start;justify-content:center;padding:10vh 16px 16px}.ckov.on{display:flex}
+.ckbox{width:min(640px,100%);background:var(--card);border:1px solid var(--line);border-radius:12px;box-shadow:0 30px 60px -20px rgba(0,0,0,.5);overflow:hidden;animation:ckin .14s ease-out}
+@keyframes ckin{from{transform:translateY(-6px);opacity:0}}
+.ckin{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.ckin .ic{color:var(--mut)}.ckin input{flex:1;border:0;background:none;font-size:16px;padding:6px 0;outline:none}
+#cklist{list-style:none;margin:0;padding:6px;max-height:56vh;overflow:auto}
+#cklist li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:8px;cursor:pointer}#cklist li.on,#cklist li:hover{background:var(--soft)}
+.ckic{width:30px;height:30px;border-radius:8px;display:grid;place-items:center;background:color-mix(in srgb,var(--pc,var(--or)) 13%,var(--card));color:var(--pc,var(--orT));flex:none}
+.ckl{flex:1;min-width:0}.ckl b{display:block;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.ckl small{color:var(--mut);font-size:12px}
+.ckempty{color:var(--mut);justify-content:center}.ckft{display:flex;gap:16px;padding:8px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--mut)}
+@media (max-width:640px){.kbtn kbd,.kbtn span{display:none}.ckft{display:none}}
+@media (prefers-reduced-motion:reduce){.ckbox{animation:none}}
 .rtile{flex:none;width:40px;height:46px;border-radius:7px;display:grid;grid-template-rows:1fr auto;place-items:center;padding:5px 0 4px;color:var(--tc);background:color-mix(in srgb,var(--tc) 11%,var(--card));border:1px solid color-mix(in srgb,var(--tc) 32%,transparent)}
 .rtile .ic{width:19px;height:19px}.rtile b{font:700 9.5px/1 var(--sans);letter-spacing:.04em}
 [data-theme=dark] .rtile{filter:brightness(1.4)}
@@ -1206,10 +1225,12 @@ function header(){
    <div class="inst"><div class="u">Universidad Anáhuac Cancún, Escuela Internacional de Negocios</div><h1>Seguimiento de acreditación CACECA 2026–2031</h1>
    <div class="s">LADE, LME, LNI y LFCP. Dictamen de marzo de 2026; el primer seguimiento pide al menos el 40 % atendido. Visita: ${fmt(S.settings.visit||'2027-10-09')}${(S.settings.visitOk)?'':' <b>⚠ cae en sábado: confirmar la fecha con CACECA</b>'}</div></div>
    <div class="hact">${SESS?`<span class="who">${who}</span><span class="saved" id="saved"></span>`:''}
-   ${SESS?`<button class="btn gh sm" data-a="portada" title="Ver la portada del proyecto">🏠 Portada</button>${(isLeader()||isAud())?'<button class="btn gh sm" data-a="reportes" title="Generar reportes y documentos">🧾 Reportes</button>':''}`:''}<button class="btn gh sm" data-a="how">▶ Cómo funciona</button><button class="btn gh sm" data-a="deck">🎞 Presentación</button>
-   <label class="sr" for="skin">Tema de colores</label><select id="skin" class="skin" data-a="skin">${SKINS.map(([k,l])=>`<option value="${k}" ${document.documentElement.dataset.skin===k?'selected':''}>${l.replace('Tema: ','🎨 ')}</option>`).join('')}</select>
-   <button class="btn gh sm" data-a="theme" aria-label="${document.documentElement.dataset.theme==='dark'?'Cambiar a tema claro':'Cambiar a tema oscuro'}" title="Tema claro u oscuro">🌓</button>
-   ${SESS?'<button class="btn gh sm" data-a="logout">Cerrar sesión</button>':''}</div></div>`;
+   ${SESS?`<button class="btn gh sm" data-a="portada" title="Ver la portada del proyecto">🏠 Portada</button>${(isLeader()||isAud())?'<button class="btn gh sm" data-a="reportes" title="Generar reportes y documentos">🧾 Reportes</button>':''}`:''}${SESS?`<button class="btn gh sm kbtn" data-a="cmdk" title="Buscar acciones, evidencias o secciones">${ic('search')}<span>Buscar</span><kbd>Ctrl K</kbd></button>`:''}
+   <details class="hmenu"><summary class="btn gh sm" aria-label="Más opciones">${ic('gear')}<span>Más</span></summary><div class="hmpop" role="menu">
+   <button class="hmi" data-a="how" role="menuitem">${ic('help')}Cómo funciona</button><button class="hmi" data-a="deck" role="menuitem">${ic('slides')}Presentación</button>
+   <button class="hmi" data-a="theme" role="menuitem">${ic('contrast')}${document.documentElement.dataset.theme==='dark'?'Tema claro':'Tema oscuro'}</button>
+   <label class="hml" for="skin">Paleta de colores</label><select id="skin" class="skin" data-a="skin">${SKINS.map(([k,l])=>`<option value="${k}" ${document.documentElement.dataset.skin===k?'selected':''}>${l.replace('Tema: ','')}</option>`).join('')}</select>
+   ${SESS?`<hr><button class="hmi" data-a="logout" role="menuitem">${ic('arrow')}Cerrar sesión</button>`:''}</div></details></div></div>`;
   updSaved();iconize($('#hdr'));
 }
 function nav(){
@@ -1486,6 +1507,7 @@ const evPill=st=>st==='Pendiente de revisión'?'<span class="pill st-Entregada">
 
 /* ===== FORMULARIO DE CARGA ===== */
 let UP=null; // {act, mode:'new'|'ver'|'annex'|'meta', ev, file, link, tipo, ...}
+function setUpFile(f){if(!UP)return;UP.kind='file';UP.file=f||null;UP.err='';UP.dup=null;UP.dupSeen=false;if(UP.file){const ext=(UP.file.name.split('.').pop()||'').toLowerCase();if(BAD_EXT.includes(ext))UP.err='Formato no permitido: ejecutables, comprimidos y páginas web se rechazan.';else if(LINK_EXT.includes(ext))UP.err='DOCX/XLSX no se almacenan aquí: conviértelo a PDF, o súbelo a SharePoint/OneDrive y usa la opción “Enlace https”.';else if(!OK_EXT[ext])UP.err='Formato no admitido. Usa PDF, JPG, PNG, CSV o MP4.';else if(UP.file.size>MAXB)UP.err=`Pesa ${(UP.file.size/1048576).toFixed(1)} MB: el máximo es 20 MB. Optimiza el PDF.`}drawAct();}
 function upDefaults(a,mode,evId,shared){
   const base={act:a.id,mode,evId:evId||null,shared:shared||null,kind:'file',file:null,link:'',tipo:'ACTA',fecha:ymd(HOY()),periodoAc:'Ene–May 2027',responsable:W(a.id).persona||a.resp||'',desc:'',chk:{},share:(S.groups[ikey(a)]||{}).level||SH_DEF[ikey(a)]||'c',conf:false,resp:'',dup:null,err:''};
   if((mode==='ver'||mode==='meta')&&evId&&S.ev[evId]){const e=S.ev[evId];Object.assign(base,{kind:e.kind,link:e.kind==='link'?e.url:'',tipo:e.tipo,fecha:e.fecha,periodoAc:e.periodoAc,responsable:e.responsable,desc:e.desc,chk:{...(e.chk||{})},share:e.share||'c'})}
@@ -1504,7 +1526,7 @@ function upForm(a){
   const prevObs=u.mode==='ver'&&S.ev[u.evId]&&evState({id:u.evId,...S.ev[u.evId]})==='Observada';
   return `<form data-f="up" class="card" style="border:2px solid var(--or)"><div style="display:flex;justify-content:space-between;align-items:center"><h3 style="font-size:15px">⤴ ${t}</h3><button type="button" class="btn lt sm" data-a="upcancel">Cancelar</button></div>
   ${u.mode!=='meta'?`<div class="fil" style="margin-top:8px"><button type="button" class="chip ${u.kind==='file'?'on':''}" data-a="upkind" data-k="file">📄 Archivo</button><button type="button" class="chip ${u.kind==='link'?'on':''}" data-a="upkind" data-k="link">🔗 Enlace https</button></div>
-  ${u.kind==='file'?`<div class="drop" id="drop"><input type="file" id="upfile" accept=".pdf,.jpg,.jpeg,.png,.mp4,.csv" aria-label="Elegir archivo"><div style="margin-top:6px;font-size:12.5px">PDF (preferido para documentos firmados) · JPG/PNG (fotografías) · CSV (bases y estadísticas) · MP4 (solo audiovisual) · máx. 20 MB<br>DOCX o XLSX: conviértelos a PDF, o súbelos a SharePoint/OneDrive y registra el enlace.</div>${u.file?`<div style="margin-top:8px;font-weight:700;color:var(--ink)">📄 ${esc(u.file.name)} · ${(u.file.size/1048576).toFixed(2)} MB</div>`:''}</div>`:`<label class="lbl" for="uplink">Enlace https a repositorio institucional</label><input id="uplink" data-u="link" value="${esc(u.link)}" placeholder="https://anahuac.sharepoint.com/…" style="width:100%">`}`:''}
+  ${u.kind==='file'?`<div class="drop ${u.file?'has':''}" id="drop"><div class="dropic">${ic('upload')}</div><div class="dropt"><b>Arrastra aquí tu archivo</b> o elígelo:</div><input type="file" id="upfile" accept=".pdf,.jpg,.jpeg,.png,.mp4,.csv" aria-label="Elegir archivo"><div style="margin-top:6px;font-size:12.5px">PDF (preferido para documentos firmados) · JPG/PNG (fotografías) · CSV (bases y estadísticas) · MP4 (solo audiovisual) · máx. 20 MB<br>DOCX o XLSX: conviértelos a PDF, o súbelos a SharePoint/OneDrive y registra el enlace.</div>${u.file?`<div style="margin-top:8px;font-weight:700;color:var(--ink)">📄 ${esc(u.file.name)} · ${(u.file.size/1048576).toFixed(2)} MB</div>`:''}</div>`:`<label class="lbl" for="uplink">Enlace https a repositorio institucional</label><input id="uplink" data-u="link" value="${esc(u.link)}" placeholder="https://anahuac.sharepoint.com/…" style="width:100%">`}`:''}
   ${u.err?`<div class="errbox" role="alert" style="margin-top:8px">${esc(u.err)}</div>`:''}
   ${u.dup?`<div class="warnbox" style="margin-top:8px">🔁 Ya existe una evidencia muy parecida: <b>${esc(S.ev[u.dup].name)}</b> (${esc(S.ev[u.dup].prog)}). Para no duplicar, puedes <button type="button" class="btn lt sm" data-a="reuse" data-e="${esc(u.dup)}">Usar la existente</button>. Si es un documento distinto, pulsa «Subir evidencia» otra vez.</div>`:''}
   <div class="grid g3" style="margin-top:6px"><div><label class="lbl" for="uptipo">Tipo de evidencia *</label><select id="uptipo" data-u="tipo" style="width:100%">${Object.entries(EVT).map(([k,v])=>`<option value="${k}" ${u.tipo===k?'selected':''}>${v[0]}</option>`).join('')}</select></div>
@@ -1721,7 +1743,7 @@ function repoView(){
       inds.forEach(i=>{
         const IL=PL.filter(e=>e.ind===i).sort((a,b)=>b.at-a.at);if(q&&!IL.length)return;
         const ik='i:'+p+':'+i,io=q?true:!!RPF.open[ik];const act=ACTS.find(a=>a.prog===p&&ikey(a)===i);
-        h+=`<div class="rsubf"><button type="button" class="rhead2" data-a="rtog" data-k="${ik}" aria-expanded="${io}"><span class="rchev">${ic('chev')}</span><span class="rfi">${ic(io?'folderOpen':'folder')}</span><span class="rind">Indicador <b>${esc(i)}</b></span>${act?`<span class="rsub">${esc(act.tit||'')}</span>`:''}<span class="rcount ${IL.length?'':'z'}">${IL.length}</span></button>`;
+        h+=`<div class="rsubf" ${act&&canUp(p)?`data-act="${act.id}"`:''}><button type="button" class="rhead2" data-a="rtog" data-k="${ik}" aria-expanded="${io}"><span class="rchev">${ic('chev')}</span><span class="rfi">${ic(io?'folderOpen':'folder')}</span><span class="rind">Indicador <b>${esc(i)}</b></span>${act?`<span class="rsub">${esc(act.tit||'')}</span>`:''}<span class="rcount ${IL.length?'':'z'}">${IL.length}</span>${act&&canUp(p)?'<span class="rdrop">Suelta aquí para subir</span>':''}</button>`;
         if(io)h+=`<ul class="rlist">${IL.map(repoFile).join('')||`<li class="rempty">${ic('folder')}Carpeta vacía: aún no hay evidencias para este indicador.</li>`}${act&&canUp(p)?`<li><button class="btn pri sm" data-a="repoup" data-act="${act.id}">${ic('plus')}Subir evidencia aquí</button></li>`:''}</ul>`;
         h+='</div>';
       });
@@ -1746,6 +1768,45 @@ async function delEvidence(id){
   toast(!ids.length||removed===ids.length?'🗑 Evidencia eliminada.':removed===null?'🗑 Evidencia eliminada del repositorio.':'🗑 Evidencia eliminada del repositorio, pero el archivo no se pudo borrar del almacén (revisa los permisos de borrado en Supabase).',removed!==null&&ids.length&&removed!==ids.length?1:0);
   if(OPEN)drawAct();render();
 }
+
+/* ===== ARRASTRAR Y SOLTAR ===== */
+function dropTarget(t){if(!t||!t.closest)return null;const d=t.closest('#drop');if(d&&UP)return {el:d,kind:'form'};const f=t.closest('.rsubf[data-act]');if(f)return {el:f,kind:'folder',act:f.dataset.act};return null}
+let DRAGEL=null;
+document.addEventListener('dragover',e=>{if(!e.dataTransfer||![...e.dataTransfer.types].includes('Files'))return;const d=dropTarget(e.target);if(!d)return;e.preventDefault();e.dataTransfer.dropEffect='copy';if(DRAGEL!==d.el){DRAGEL&&DRAGEL.classList.remove('dragon');DRAGEL=d.el;d.el.classList.add('dragon')}});
+document.addEventListener('dragleave',e=>{if(DRAGEL&&!DRAGEL.contains(e.relatedTarget)){DRAGEL.classList.remove('dragon');DRAGEL=null}});
+document.addEventListener('drop',e=>{const d=dropTarget(e.target);DRAGEL&&DRAGEL.classList.remove('dragon');DRAGEL=null;if(!d||!e.dataTransfer||!e.dataTransfer.files.length)return;e.preventDefault();const f=e.dataTransfer.files[0];
+  if(e.dataTransfer.files.length>1)toast('Se tomó solo el primer archivo: sube uno a la vez para registrar sus datos.',1);
+  if(d.kind==='folder'){openAct(d.act);UP=upDefaults(AMAP[d.act],'new');}
+  setUpFile(f);setTimeout(()=>{$('#upbox')&&$('#upbox').scrollIntoView({behavior:'smooth'})},60)});
+window.addEventListener('dragover',e=>{if(e.dataTransfer&&[...e.dataTransfer.types].includes('Files'))e.preventDefault()});
+window.addEventListener('drop',e=>{if(!dropTarget(e.target))e.preventDefault()});
+
+/* ===== BUSCADOR RÁPIDO (Ctrl K) ===== */
+let CK={q:'',i:0,res:[]};
+function ckItems(){const q=CK.q.trim().toLowerCase(),out=[];const mine=myProg();
+  navList().forEach(([k,l])=>out.push({t:'Sección',k:'v:'+k,l:l.replace(/^\S+\s/,''),s:'Ir a la sección',ico:'arrow'}));
+  ACTS.filter(a=>isLeader()||isAud()||isRead()||a.prog===mine).forEach(a=>out.push({t:'Acción',k:'a:'+a.id,l:a.id+' · '+(a.tit||''),s:'Indicador '+a.ind+' · '+eff(a.id),ico:'list',p:a.prog}));
+  Object.entries(S.ev).filter(([id,e])=>!e.archived&&(!isRead()||evState({...e,id})==='Aprobada')).forEach(([id,e])=>out.push({t:'Evidencia',k:'e:'+((e.acts||[])[0]||''),l:e.name,s:(e.orig||'')+' · '+evState({...e,id}),ico:'clip',p:e.prog}));
+  if(!q)return out.filter(x=>x.t==='Sección');
+  const ws=q.split(/\s+/);return out.filter(x=>{const h=(x.l+' '+x.s+' '+(x.p||'')+' '+x.t).toLowerCase();return ws.every(w=>h.includes(w))}).slice(0,40)}
+function openCmdk(){let o=$('#cmdk');if(!o){o=document.createElement('div');o.id='cmdk';o.className='ckov';o.innerHTML=`<div class="ckbox" role="dialog" aria-modal="true" aria-label="Buscador rápido"><div class="ckin">${ic('search')}<input id="ckq" type="search" autocomplete="off" placeholder="Busca una acción (LADE-R05), una evidencia o una sección…" aria-controls="cklist"><kbd>Esc</kbd></div><ul id="cklist" role="listbox"></ul><div class="ckft"><span><kbd>↑</kbd><kbd>↓</kbd> moverse</span><span><kbd>Enter</kbd> abrir</span><span><kbd>Esc</kbd> cerrar</span></div></div>`;document.body.appendChild(o);
+  o.addEventListener('click',e=>{if(e.target===o)closeCmdk();const li=e.target.closest('[data-ck]');if(li){CK.i=+li.dataset.ck;ckGo()}});
+  o.querySelector('#ckq').addEventListener('input',e=>{CK.q=e.target.value;CK.i=0;drawCk()})}
+  CK.q='';CK.i=0;CK.prev=document.activeElement;o.classList.add('on');const q=o.querySelector('#ckq');q.value='';drawCk();q.focus();setTimeout(()=>q.focus(),20)}
+function closeCmdk(){const o=$('#cmdk');if(o)o.classList.remove('on');if(CK.prev&&document.body.contains(CK.prev))CK.prev.focus()}
+function drawCk(){CK.res=ckItems();const L=$('#cklist');if(!L)return;
+  L.innerHTML=CK.res.length?CK.res.map((x,i)=>`<li data-ck="${i}" role="option" aria-selected="${i===CK.i}" class="${i===CK.i?'on':''}"><span class="ckic" ${x.p?`style="--pc:var(--${x.p})"`:''}>${ic(x.ico)}</span><span class="ckl"><b>${esc(x.l)}</b><small>${esc(x.t)} · ${esc(x.s)}</small></span>${x.p?`<span class="tag" style="background:var(--${x.p})">${x.p}</span>`:''}</li>`).join(''):`<li class="ckempty">Sin coincidencias para «${esc(CK.q)}».</li>`;
+  const on=L.querySelector('.on');on&&on.scrollIntoView({block:'nearest'})}
+function ckGo(){const x=CK.res[CK.i];if(!x)return;closeCmdk();const [k,v]=[x.k.slice(0,1),x.k.slice(2)];
+  if(k==='v'){go(v);return}if(v&&AMAP[v]){openAct(v)}}
+document.addEventListener('keydown',e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'&&SESS&&!LDVIEW){e.preventDefault();openCmdk();return}
+  const o=$('#cmdk');if(!o||!o.classList.contains('on'))return;
+  if(e.key==='Escape'){e.preventDefault();e.stopPropagation();closeCmdk()}
+  else if(e.key==='ArrowDown'){e.preventDefault();CK.i=Math.min(CK.res.length-1,CK.i+1);drawCk()}
+  else if(e.key==='ArrowUp'){e.preventDefault();CK.i=Math.max(0,CK.i-1);drawCk()}
+  else if(e.key==='Enter'){e.preventDefault();ckGo()}},true);
+document.addEventListener('click',e=>{const m=document.querySelector('.hmenu[open]');if(!m)return;if(!m.contains(e.target)||e.target.closest('.hmi'))m.removeAttribute('open')});
 
 /* ===== COMPARATIVO ===== */
 function comparaView(){
@@ -2182,6 +2243,7 @@ document.addEventListener('click',async e=>{
     if(ev.prog===a.prog){const e2={...ev,acts:[...new Set([...(ev.acts||[]),a.id])]};await save('ev/'+eid,e2);S.ev[eid]=e2;addHist(a.id,'Reutilizó evidencia '+ev.name)}
     else{const w={...W(a.id)};w.conf={...(w.conf||{}),[eid]:{at:Date.now(),by:UID||''}};await saveWork(a.id,w,'Reutilizó evidencia compartida '+ev.name)}
     audit('Reutilizó evidencia',eid,a.prog,ev.name);UP=null;toast('Evidencia vinculada');drawAct();return}
+  case 'cmdk':openCmdk();return;
   case 'evdel':await delEvidence(b.dataset.e);return;
   case 'rtog':{const k=b.dataset.k;const cur=b.getAttribute('aria-expanded')==='true';RPF.open[k]=!cur;render();const n=document.querySelector(`[data-a=rtog][data-k="${k}"]`);n&&n.focus({preventScroll:true});return}
   case 'rall':{const o=b.dataset.k==='1';PK.forEach(p=>{RPF.open['p:'+p]=o;ACTS.filter(a=>a.prog===p).forEach(a=>{RPF.open['i:'+p+':'+ikey(a)]=o})});render();return}
@@ -2266,7 +2328,7 @@ document.addEventListener('change',async e=>{
   if(t.dataset.a==='epprog'){EP.prog=t.value;render();return}
   if(t.dataset.rsel){t.checked?RSEL.add(t.dataset.rsel):RSEL.delete(t.dataset.rsel);render();return}
   if(t.dataset.a==='rselall'){revQueue().forEach(x=>t.checked?RSEL.add(x.id):RSEL.delete(x.id));render();return}
-  if(t.id==='upfile'&&UP){UP.file=t.files[0]||null;UP.err='';UP.dup=null;UP.dupSeen=false;if(UP.file){const ext=(UP.file.name.split('.').pop()||'').toLowerCase();if(BAD_EXT.includes(ext))UP.err='Formato no permitido: ejecutables, comprimidos y páginas web se rechazan.';else if(LINK_EXT.includes(ext))UP.err='DOCX/XLSX no se almacenan aquí: conviértelo a PDF, o súbelo a SharePoint/OneDrive y usa la opción “Enlace https”.';else if(!OK_EXT[ext])UP.err='Formato no admitido. Usa PDF, JPG, PNG, CSV o MP4.';else if(UP.file.size>MAXB)UP.err=`Pesa ${(UP.file.size/1048576).toFixed(1)} MB: el máximo es 20 MB. Optimiza el PDF.`}drawAct();return}
+  if(t.id==='upfile'&&UP){setUpFile(t.files[0]||null);return}
   if(t.dataset.uc!==undefined&&UP){UP.chk[t.dataset.uc]=t.checked;return}
   if(t.dataset.u==='conf'&&UP){UP.conf=t.checked;return}
   if(t.dataset.u&&UP){if(UP[t.dataset.u]===t.value)return;UP[t.dataset.u]=t.value;if(t.dataset.u==='tipo'){UP.chk={};drawAct()}else{const nb=$('.namebox');nb&&(nb.textContent=propName(AMAP[OPEN],UP))}return}
