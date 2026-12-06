@@ -66,6 +66,11 @@ a{color:var(--info)}
 .nav button:hover{color:var(--ink)}
 .nav button.on{color:var(--ink);font-weight:600;border-color:var(--or)}
 .nav button .b{background:var(--bad);color:#fff;border-radius:var(--r2);font-size:11px;padding:0 5px;margin-left:5px;font-weight:700}
+.gohome{cursor:pointer;border-radius:var(--r2)}.gohome:hover{opacity:.85}
+.crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut);margin:0 0 12px}
+.crumb button{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:5px 10px;font-weight:600;color:var(--ink)}
+.crumb button:hover{border-color:var(--or);color:var(--orT)}
+.crumb b{color:var(--ink);font-weight:600}
 .nav .asp{margin-left:auto;display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}
 .wrap{max-width:1380px;margin:0 auto;padding:20px 20px 64px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px}
@@ -1156,7 +1161,7 @@ const NAVS={
 let LIM={};
 function header(){
   const who=!SESS?'':isLeader()?'👑 Líder del proyecto':SESS.role==='AUD'?'🛡 Auditora de evidencias':SESS.role==='OBS'?'🔭 Observador de evidencias':isRead()?'👁 Lectura':`🎓 Coordinación ${SESS.role}`;
-  $('#hdr').innerHTML=`<div class="hrow"><div class="logos"><div class="logo"><img src="${LOGO}" alt="Universidad Anáhuac Cancún"></div><div class="logo logo-c" title="Organismo acreditador"><img src="${CACECA_IMG}" alt="CACECA, organismo acreditador"></div></div>
+  $('#hdr').innerHTML=`<div class="hrow"><div class="logos${SESS?' gohome':''}" ${SESS?`data-v2="${homeV()}" role="button" tabindex="0" title="Ir al inicio" aria-label="Ir al inicio"`:''}><div class="logo"><img src="${LOGO}" alt="Universidad Anáhuac Cancún"></div><div class="logo logo-c" title="Organismo acreditador"><img src="${CACECA_IMG}" alt="CACECA, organismo acreditador"></div></div>
    <div class="inst"><div class="u">Universidad Anáhuac Cancún, Escuela Internacional de Negocios</div><h1>Seguimiento de acreditación CACECA 2026–2031</h1>
    <div class="s">LADE, LME, LNI y LFCP. Dictamen de marzo de 2026; el primer seguimiento pide al menos el 40 % atendido. Visita: ${fmt(S.settings.visit||'2027-10-09')}${(S.settings.visitOk)?'':' <b>⚠ cae en sábado: confirmar la fecha con CACECA</b>'}</div></div>
    <div class="hact">${SESS?`<span class="who">${who}</span><span class="saved" id="saved"></span>`:''}
@@ -1175,6 +1180,7 @@ function nav(){
    (isLeader()||isAud()?`<span class="asp"><label for="asprog">Ver como</label><select id="asprog" data-a="asprog" style="padding:5px 8px"><option value="">Todos los programas</option>${PK.map(p=>`<option ${VPROG===p?'selected':''}>${p}</option>`).join('')}</select></span>`:'');
 }
 function render(){
+  if(window.__ROLE&&!SESS)SESS={role:window.__ROLE};
   header();nav();
   const m=$('#main');$('#hdr').classList.remove('hide');m.classList.remove('ld-full');
   if(LOADED.none){m.innerHTML=`<div class="login"><div class="lcard"><h2>🔌 Sin conexión a los datos</h2><p>${window.__SBMODE?"No se pudo conectar con la base de datos de Supabase. Revisa tu conexión a internet y recarga la página.":"Esta app guarda la información en la base de datos del artefacto. Ábrela desde <b>claude.ai</b> con tu sesión iniciada. Si ya lo hiciste, recarga la página."}</p></div></div>`;return}
@@ -1183,7 +1189,7 @@ function render(){
   if(window.__ROLE&&!SESS)SESS={role:window.__ROLE};
   if(!S.keys.LIDER&&!window.__ROLE&&!window.__SBMODE){m.innerHTML=setupView();return}
   document.body.classList.toggle('in-app',!!SESS);
-  if(!SESS||LDVIEW){$('#hdr').classList.add('hide');m.classList.add('ld-full');m.innerHTML=landingView();drawHow('in');iconize(m);return}
+  if(!SESS||LDVIEW){$('#hdr').classList.add('hide');$('#nav').classList.add('hide');m.classList.add('ld-full');m.innerHTML=landingView();drawHow('in');iconize(m);return}
   $('#hdr').classList.remove('hide');m.classList.remove('ld-full');
   const slow=Object.entries(LOADED).filter(([k,v])=>v==='slow'||v==='err').map(([k])=>k);
   const banner=slow.length?`<div class="warnbox" style="margin-bottom:12px">⚠ Algunos datos no se han podido cargar todavía (${slow.join(', ')}). Lo que ves puede estar desactualizado.</div>`:'';
@@ -1194,7 +1200,7 @@ function render(){
   const ae=document.activeElement,keep=ae&&m.contains(ae)?(ae.id?'#'+ae.id:['fl','bf','rf','cf','rsel','gown','glv','pst'].map(k=>ae.dataset&&ae.dataset[k]!==undefined?`[data-${k}="${ae.dataset[k]}"]`:'').find(Boolean)):null;
   const caret=keep&&typeof ae.selectionStart==='number'?[ae.selectionStart,ae.selectionEnd]:null;
   const first=m.dataset.v!==VIEW;m.dataset.v=VIEW;m.classList.toggle('anim',first);
-  m.innerHTML=banner+(V[VIEW]||V.inicio)();
+  m.innerHTML=banner+crumb()+(V[VIEW]||V.inicio)();
   iconize(m);iconize($('#nav'));startReloj();
   if(keep){const n=m.querySelector(keep);if(n){n.focus({preventScroll:true});if(caret&&n.setSelectionRange)try{n.setSelectionRange(caret[0],caret[1])}catch(_){}}}
   afterRender();
@@ -1935,7 +1941,7 @@ function landingView(){
   <header class="ld-nav"><div class="ld-navin">
     <button type="button" class="ld-logo" data-a="lgo" data-s="l-inicio" aria-label="Ir al inicio de la portada"><img src="${LOGO}" alt=""><img class="ld-cac" src="${CACECA_IMG}" alt=""><span>Seguimiento <b>CACECA</b></span></button>
     <button type="button" class="ld-burger" data-a="lmenu" aria-expanded="${LMENU}" aria-controls="ld-links" aria-label="${LMENU?'Cerrar menú':'Abrir menú'}"><span></span><span></span><span></span></button>
-    <nav id="ld-links" class="ld-links ${LMENU?'open':''}" aria-label="Secciones de la portada">${LSEC.map(([id,l])=>`<button type="button" data-a="lgo" data-s="${id}">${l}</button>`).join('')}<button type="button" class="ld-cta" data-a="lgo" data-s="l-acceso">Entrar</button></nav>
+    <nav id="ld-links" class="ld-links ${LMENU?'open':''}" aria-label="Secciones de la portada">${LSEC.map(([id,l])=>`<button type="button" data-a="lgo" data-s="${id}">${l}</button>`).join('')}${SESS?'<button type="button" class="ld-cta" data-a="volver">← Volver a mi panel</button>':'<button type="button" class="ld-cta" data-a="lgo" data-s="l-acceso">Entrar</button>'}</nav>
   </div></header>
 
   <section class="ld-hero" id="l-inicio" aria-labelledby="ld-h1"><div class="ld-wrap ld-heroin">
@@ -2005,7 +2011,15 @@ function teamCard(k,big){const p=TEAM[k];
    ${p.mail?`<p class="tm-c">${ICO.mail}<span>${esc(p.mail)}</span></p>`:''}${p.ext?`<p class="tm-c">${ICO.phone}<span>ext. ${esc(p.ext)}</span></p>`:''}</div></article>`}
 
 /* ===== EVENTOS ===== */
-function go(v){VIEW=v;LIM={};render();window.scrollTo({top:0})}
+function go(v,pop){if(!pop&&(v!==VIEW||LDVIEW)){try{history.pushState({v:v},'')}catch(_){}}LDVIEW=false;VIEW=v;LIM={};render();window.scrollTo({top:0})}
+function homeV(){return isAud()?'revision':'inicio'}
+function navList(){return isLeader()?NAVS.LIDER:isAud()?NAVS.AUD:isRead()?NAVS.LECTURA:NAVS.PROG}
+function crumb(){const h=homeV();if(!SESS||VIEW===h)return '';const L=navList(),cur=L.find(x=>x[0]===VIEW),home=L.find(x=>x[0]===h);
+  return `<nav class="crumb" aria-label="Ubicación"><button type="button" data-v2="${h}">← ${home?home[1].replace(/^\S+\s/,''):'Inicio'}</button><span aria-hidden="true">›</span><b>${cur?cur[1].replace(/^\S+\s/,''):''}</b></nav>`}
+try{history.replaceState({v:'inicio'},'')}catch(_){}
+window.addEventListener('popstate',e=>{const s=e.state||{};if(typeof OPEN!=='undefined'&&OPEN){try{closeAct()}catch(_){}}
+  if(s.ld){LDVIEW=true;render();window.scrollTo(0,0);return}LDVIEW=false;if(s.v)go(s.v,true);else{render()}});
+document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.gohome');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.click()}});
 document.addEventListener('click',async e=>{
   const t=e.target;
   const nv=t.closest('[data-v]');if(nv&&nv.closest('#nav')){VPROG=isLeader()?null:VPROG;go(nv.dataset.v);return}
@@ -2019,8 +2033,8 @@ document.addEventListener('click',async e=>{
   case 'theme':{const th=document.documentElement.dataset.theme==='dark'?'light':'dark';document.documentElement.dataset.theme=th;try{localStorage.setItem('caceca_theme',th)}catch(_){}return}
   case 'logout':if(window.salir){window.salir();return}SESS=null;VPROG=null;VIEW='inicio';LROLE='';try{sessionStorage.removeItem('caceca_sess')}catch(_){}render();window.scrollTo({top:0});return;
   case 'lrole':LROLE=b.dataset.r;render();setTimeout(()=>{const k=$('#lk');k&&k.focus({preventScroll:true})},20);return;
-  case 'portada':LDVIEW=true;window.scrollTo(0,0);render();return;
-  case 'volver':LDVIEW=false;window.scrollTo(0,0);render();return;
+  case 'portada':try{history.pushState({ld:1},'')}catch(_){}LDVIEW=true;window.scrollTo(0,0);render();return;
+  case 'volver':go(homeV());return;
   case 'reportes':LDVIEW=false;VIEW='comunica';CM.tab='reporte';window.scrollTo(0,0);render();return;
   case 'bztab':BZTAB=b.dataset.k;render();return;
   case 'bzdel':try{await DB.doc('comments/'+BZPROG+'/buzon/'+b.dataset.id).set({t:'del',at:Date.now()})}catch(_){toast('No se pudo quitar.',1)}return;
