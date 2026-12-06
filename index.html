@@ -105,6 +105,13 @@ a.btn{text-decoration:none}
 .rind{white-space:nowrap}
 .rfile{transition:border-color .15s,box-shadow .15s}.rfile:hover{border-color:var(--lineI);box-shadow:0 1px 0 var(--line)}
 .btn>.ic{margin-right:.35em}.rdel{background:transparent;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}.rdel:hover{background:var(--bad);color:#fff}.rdel>.ic:only-child{margin:0}
+.rcat{display:flex;align-items:center;gap:8px;padding:12px 14px 4px 30px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border-top:1px solid var(--line2)}
+.rcat span{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--pc);color:#fff;font-size:11px;letter-spacing:0}
+.rsug{margin:4px 14px 8px 52px;padding:10px 12px;border-radius:var(--r2);background:color-mix(in srgb,var(--pc) 6%,var(--card));border:1px dashed color-mix(in srgb,var(--pc) 40%,transparent)}
+.rsugh{display:flex;align-items:center;gap:6px;font-weight:700;font-size:13px;color:var(--ink)}.rsugh .ic{color:var(--pc)}
+.rsug ul{margin:6px 0 0;padding-left:22px;font-size:13px;line-height:1.55}.rsug li::marker{color:var(--pc)}.rsug small{color:var(--mut)}
+.rrec{margin:8px 0 0;font-size:12.5px;color:var(--mut)}
+@media (max-width:640px){.rsug{margin-left:14px}.rcat{padding-left:16px}}
 .rempty{display:flex;align-items:center;gap:6px}.rempty .ic{color:var(--lineI)}
 @media (prefers-reduced-motion:reduce){.rchev{transition:none}}.rfile .rn{flex:1;min-width:200px}.rfile .rn b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
 .rfile .rn small{color:var(--mut);font-size:12px}.rfile .ra{display:flex;gap:6px;flex-wrap:wrap}
@@ -940,8 +947,13 @@ let SESS=null; // {role:'LIDER'|'LECTURA'|prog, prog}
 let VIEW='inicio', VPROG=null, LOADED={}, LAST_SAVE=0;
 if(/^#repositorio$/i.test(location.hash||''))VIEW='repo';
 let ACTS=[],AMAP={};
+const IND_TIT={'2.3.1':'Seguimiento digital de trayectorias','2.6.6':'Titulación oportuna','5.2.1':'Participación en actividades culturales','5.3.1':'Participación en actividades deportivas','5.8.2':'Formación en valores y cultura de la legalidad',
+ '6.1.1':'Programa institucional de tutorías','6.1.2':'Tutoría asignada al profesorado TC','6.2.2':'Asesorías académicas por especialidad','7.2.3':'Egresados en la actualización curricular','7.4.2':'Cobertura total de servicio social',
+ '10.1.3':'Planeación prospectiva de infraestructura','10.1.6':'Evaluación del impacto de proyectos y servicios','10.1.7':'Manuales de organización y procedimientos','10.2.2':'Oferta educativa en varias modalidades',
+ '10.2.3':'Capacitación del personal administrativo','10.2.4':'Competencias digitales del personal','10.2.5':'Estímulos al personal administrativo','10.3.1':'Diversificación de ingresos propios',
+ '10.3.2':'Procuración de fondos y donativos','10.3.3':'Ingresos por proyectos especiales','10.3.4':'Normativa de financiamiento externo','10.3.6':'Planeación financiera de lo académico','10.3.7':'Planeación, control y evaluación del gasto'};
 function rebuild(){
-  ACTS=[];PK.forEach(p=>{const c=S.catalog[p];const base=(c&&Array.isArray(c.acts)&&c.acts.length)?c.acts:ACTS_BASE.filter(a=>a.prog===p);ACTS.push(...base)});
+  ACTS=[];PK.forEach(p=>{const c=S.catalog[p];const base=(c&&Array.isArray(c.acts)&&c.acts.length)?c.acts:ACTS_BASE.filter(a=>a.prog===p);ACTS.push(...base.map(a=>a.tit||!IND_TIT[ikey(a)]?a:{...a,tit:IND_TIT[ikey(a)]}))});
   AMAP={};ACTS.forEach(a=>AMAP[a.id]=a);
 }
 rebuild();
@@ -1740,10 +1752,14 @@ function repoView(){
     h+=`<section class="rfold" style="--pc:var(--${p})"><button type="button" class="rhead" data-a="rtog" data-k="${pk}" aria-expanded="${po}"><span class="rchev">${ic('chev')}</span><span class="rfi">${ic(po?'folderOpen':'folder')}</span><b>${p}</b><span class="rsub">${esc(PROGS[p]?PROGS[p].n||'':'')}</span><span class="rcount">${PL.length}</span></button>`;
     if(po){
       h+='<div class="rbody">';
+      let lastCat=-1;
       inds.forEach(i=>{
         const IL=PL.filter(e=>e.ind===i).sort((a,b)=>b.at-a.at);if(q&&!IL.length)return;
+        const cn=parseInt(i,10);if(cn!==lastCat){lastCat=cn;if(CATS[cn])h+=`<div class="rcat"><span>${cn}</span>${esc(CATS[cn])}</div>`}
         const ik='i:'+p+':'+i,io=q?true:!!RPF.open[ik];const act=ACTS.find(a=>a.prog===p&&ikey(a)===i);
-        h+=`<div class="rsubf" ${act&&canUp(p)?`data-act="${act.id}"`:''}><button type="button" class="rhead2" data-a="rtog" data-k="${ik}" aria-expanded="${io}"><span class="rchev">${ic('chev')}</span><span class="rfi">${ic(io?'folderOpen':'folder')}</span><span class="rind">Indicador <b>${esc(i)}</b></span>${act?`<span class="rsub">${esc(act.tit||'')}</span>`:''}<span class="rcount ${IL.length?'':'z'}">${IL.length}</span>${act&&canUp(p)?'<span class="rdrop">Suelta aquí para subir</span>':''}</button>`;
+        h+=`<div class="rsubf" ${act&&canUp(p)?`data-act="${act.id}"`:''}><button type="button" class="rhead2" data-a="rtog" data-k="${ik}" aria-expanded="${io}"><span class="rchev">${ic('chev')}</span><span class="rfi">${ic(io?'folderOpen':'folder')}</span><span class="rind">Indicador <b>${esc(i)}</b></span>${act?`<span class="rsub" title="${esc(act.rec||'')}">${esc(act.tit||'')}</span>`:''}<span class="rcount ${IL.length?'':'z'}">${IL.length}</span>${act&&canUp(p)?'<span class="rdrop">Suelta aquí para subir</span>':''}</button>`;
+        const sug=ACTS.filter(a=>a.prog===p&&ikey(a)===i).flatMap(a=>mins(a).map(m=>({m,a:a.id})));
+        if(io&&sug.length)h+=`<div class="rsug"><div class="rsugh">${ic('check')}Evidencias sugeridas para este indicador</div><ul>${sug.map(x=>`<li>${esc(x.m)}${sug.some(y=>y.a!==x.a)?` <small>(${esc(x.a)})</small>`:''}</li>`).join('')}</ul>${act&&act.rec?`<p class="rrec"><b>Recomendación del dictamen:</b> ${esc(act.rec)}</p>`:''}</div>`;
         if(io)h+=`<ul class="rlist">${IL.map(repoFile).join('')||`<li class="rempty">${ic('folder')}Carpeta vacía: aún no hay evidencias para este indicador.</li>`}${act&&canUp(p)?`<li><button class="btn pri sm" data-a="repoup" data-act="${act.id}">${ic('plus')}Subir evidencia aquí</button></li>`:''}</ul>`;
         h+='</div>';
       });
