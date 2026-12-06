@@ -76,7 +76,18 @@ a{color:var(--info)}
 .rcount.z{opacity:.5}
 .rlist{list-style:none;margin:0;padding:4px 14px 12px 52px;display:flex;flex-direction:column;gap:6px}
 .rfile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line2);border-radius:var(--r2);padding:8px 10px;background:var(--bg)}
-.rfile .ri{font-size:20px}.rfile .rn{flex:1;min-width:200px}.rfile .rn b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
+a.btn{text-decoration:none}
+.rtile{flex:none;width:40px;height:46px;border-radius:7px;display:grid;grid-template-rows:1fr auto;place-items:center;padding:5px 0 4px;color:var(--tc);background:color-mix(in srgb,var(--tc) 11%,var(--card));border:1px solid color-mix(in srgb,var(--tc) 32%,transparent)}
+.rtile .ic{width:19px;height:19px}.rtile b{font:700 9.5px/1 var(--sans);letter-spacing:.04em}
+[data-theme=dark] .rtile{filter:brightness(1.4)}
+.rchev{display:inline-flex;color:var(--mut);transition:transform .15s}.rchev .ic{width:15px;height:15px}
+[aria-expanded=true]>.rchev{transform:rotate(90deg)}
+.rfi{display:inline-flex;color:var(--pc)}.rfi .ic{width:20px;height:20px}.rhead2 .rfi .ic{width:17px;height:17px;opacity:.85}
+.rind{white-space:nowrap}
+.rfile{transition:border-color .15s,box-shadow .15s}.rfile:hover{border-color:var(--lineI);box-shadow:0 1px 0 var(--line)}
+.btn>.ic{margin-right:.35em}.rdel{background:transparent;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}.rdel:hover{background:var(--bad);color:#fff}.rdel>.ic:only-child{margin:0}
+.rempty{display:flex;align-items:center;gap:6px}.rempty .ic{color:var(--lineI)}
+@media (prefers-reduced-motion:reduce){.rchev{transition:none}}.rfile .rn{flex:1;min-width:200px}.rfile .rn b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
 .rfile .rn small{color:var(--mut);font-size:12px}.rfile .ra{display:flex;gap:6px;flex-wrap:wrap}
 .rempty{color:var(--mut);font-size:13px;padding:4px 0}
 @media (max-width:640px){.rlist{padding-left:14px}.rhead2{padding-left:16px}}
@@ -1052,6 +1063,13 @@ const CACECA_IMG='img/caceca.png';
 
 /* ===== ÍCONOS (trazo uniforme, 24×24) ===== */
 const IP={
+ folderOpen:'<path d="M3 17V6a2 2 0 0 1 2-2h4l2 2h7a2 2 0 0 1 2 2v1.5"/><path d="M3 17l2.3-6.4A2 2 0 0 1 7.2 9.2H21a1 1 0 0 1 .95 1.3l-2 6.2A2 2 0 0 1 18 18H4a1 1 0 0 1-1-1z"/>',
+ trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>',
+ image:'<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-9 9"/>',
+ fsheet:'<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M4 9h16M4 15h16M10 3v18"/>',
+ fdoc:'<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+ plus:'<path d="M12 5v14M5 12h14"/>',chev:'<path d="M9 6l6 6-6 6"/>',
+ expand:'<path d="M7 9l5 5 5-5M7 4h10M7 20h10"/>',collapse:'<path d="M7 15l5-5 5 5M7 4h10M7 20h10"/>',
  chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',search:'<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>',
  calendar:'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',list:'<rect x="5" y="3.5" width="14" height="17" rx="2"/><path d="M9 3.5h6v3H9zM9 11h6M9 15h4"/>',
  link:'<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5M8 7h7"/>',
@@ -1076,7 +1094,7 @@ const IP={
  hourglass:'<path d="M6 3h12M6 21h12M7 3c0 5 10 5 10 9s-10 4-10 9M17 3c0 5-10 5-10 9"/>',help:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17v.5"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3.5 6.5l8.5 6 8.5-6"/>',play:'<path d="M7 4l13 8-13 8z"/>',shield:'<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>'};
 function ic(n,cls){return `<svg class="ic ${cls||''}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${IP[n]||IP.file}</svg>`}
-const EMO={'📊':'chart','🔍':'search','🗓':'calendar','📅':'calendar','📋':'list','🔗':'link','📚':'book','⚖':'scale','🗂':'folder','⚙':'gear','🏠':'home','📎':'clip','💬':'chat','👑':'crown','🎓':'cap','👁':'eye','🎞':'slides','🌓':'contrast','✅':'check','📤':'send','↩':'undo','🚨':'siren','📌':'pin','🎯':'target','🌊':'wave','👤':'user','🧭':'compass','⏭':'next','🔔':'bell','⏰':'alarm','⚠':'warn','🔑':'key','📥':'inbox','⬇':'download','💾':'save','📦':'box','🕓':'history','🔒':'lock','✎':'edit','🗄':'archive','⤴':'upload','👉':'arrow','🧾':'receipt','🎉':'spark','🔁':'repeat','↻':'refresh','★':'star','📄':'file','🔌':'plug','⏳':'hourglass','❓':'help','🛡':'shield','✉':'mail','📧':'mail','📨':'mail','📝':'edit'};
+const EMO={'📊':'chart','🔍':'search','🗓':'calendar','📅':'calendar','📋':'list','🔗':'link','📚':'book','⚖':'scale','🗂':'folder','⚙':'gear','🏠':'home','📎':'clip','💬':'chat','👑':'crown','🎓':'cap','👁':'eye','🎞':'slides','🌓':'contrast','✅':'check','📤':'send','↩':'undo','🚨':'siren','📌':'pin','🎯':'target','🌊':'wave','👤':'user','🧭':'compass','⏭':'next','🔔':'bell','⏰':'alarm','⚠':'warn','🔑':'key','📥':'inbox','⬇':'download','💾':'save','📦':'box','🕓':'history','🔒':'lock','✎':'edit','🗄':'archive','⤴':'upload','👉':'arrow','🧾':'receipt','🎉':'spark','🔁':'repeat','↻':'refresh','★':'star','📄':'file','🔌':'plug','⏳':'hourglass','❓':'help','🛡':'shield','✉':'mail','📧':'mail','📨':'mail','📝':'edit','🗑':'trash','📂':'folderOpen','📁':'folder','🖼':'image','➕':'plus'};
 const EMO_RX=new RegExp('('+Object.keys(EMO).map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')\\uFE0F?','gu');
 const SKIP_TAGS=/^(SCRIPT|STYLE|TEXTAREA|OPTION|SELECT|INPUT|TITLE|SVG)$/;
 function iconize(root){
@@ -1458,7 +1476,7 @@ function evCard(e,ed,ro){
    ${e.resp?`<div class="infobox" style="margin-top:6px;font-size:12.5px">Respuesta a la observación: ${esc(e.resp)}</div>`:''}</div>
    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${evPill(st)}
    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${safe?`<a class="btn lt sm" href="${esc(safe)}" target="_blank" rel="noopener">${e.kind==='link'?'🔗 Abrir enlace':'⬇ Descargar'}</a>`:''}${e.kind!=='link'&&safe?`<button class="btn lt sm" data-a="prev" data-e="${esc(e.id)}" aria-expanded="${PREV.has(e.id)}">${PREV.has(e.id)?'Ocultar':'👁 Vista previa'}</button>`:''}
-   ${ed&&!ro?`<button class="btn lt sm" data-a="newv" data-e="${esc(e.id)}">⤴ Nueva versión</button><button class="btn lt sm" data-a="editev" data-e="${esc(e.id)}">✎ Metadatos</button><button class="btn lt sm" data-a="arch" data-e="${esc(e.id)}">🗄 Archivar</button>`:''}${canDel(e)?`<button class="btn bad sm" data-a="evdel" data-e="${esc(e.id)}">🗑 Eliminar</button>`:''}
+   ${ed&&!ro?`<button class="btn lt sm" data-a="newv" data-e="${esc(e.id)}">⤴ Nueva versión</button><button class="btn lt sm" data-a="editev" data-e="${esc(e.id)}">✎ Metadatos</button><button class="btn lt sm" data-a="arch" data-e="${esc(e.id)}">🗄 Archivar</button>`:''}${canDel(e)?`<button class="btn sm rdel" data-a="evdel" data-e="${esc(e.id)}">${ic('trash')}Eliminar</button>`:''}
    ${canReviewEv()?`<button class="btn ok sm" data-a="evrev" data-e="${esc(e.id)}" data-d="Aprobada">✅ Aprobar</button><button class="btn warn sm" data-a="evrev" data-e="${esc(e.id)}" data-d="Observada">↩ Observar</button><button class="btn bad sm" data-a="evrev" data-e="${esc(e.id)}" data-d="Rechazada">✕ Rechazar</button>`:''}</div></div></div>
    ${(e.versions||[]).length?`<details style="margin-top:6px;font-size:12px"><summary>Historial de versiones (${e.versions.length})</summary>${e.versions.map(x=>`<div>v${esc(x.v)} · ${esc(x.name)} · ${fmtT(x.at)} ${x.assetId?`<a href="${blobUrl(esc(x.assetId))}" target="_blank" rel="noopener">descargar</a>`:x.url&&/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>`:''}</div>`).join('')}</details>`:''}
    ${prev?`<div class="prev">${prev}</div>`:''}</div>`;
@@ -1671,14 +1689,16 @@ function biblioView(){
 let RPF={q:'',open:{}};
 const fmtB=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':(n||0)+' B';
 function canDel(e){if(!SESS||isRead()||isAud())return false;if(isLeader())return true;return myProg()===e.prog&&evState(e)!=='Aprobada'}
-function evIco(e){const c=e.ctype||'',n=(e.orig||'').toLowerCase();return e.kind==='link'?'🔗':/^image\//.test(c)?'🖼':/^video\//.test(c)?'🎞':/pdf/.test(c)||/\.pdf$/.test(n)?'📕':/sheet|excel|csv/.test(c)||/\.(xlsx?|csv)$/.test(n)?'📊':/presentation|powerpoint/.test(c)||/\.pptx?$/.test(n)?'📽':/word|document/.test(c)||/\.docx?$/.test(n)?'📝':'📄'}
+function evIco(e){const c=e.ctype||'',n=(e.orig||e.name||'').toLowerCase(),ext=(n.match(/\.([a-z0-9]{2,5})$/)||[])[1]||'';
+  const T=e.kind==='link'?['link','#0F7B5F','WEB']:/^image\//.test(c)?['image','#7A3DB8',ext||'IMG']:/^video\//.test(c)?['slides','#6B46C1',ext||'VID']:/pdf/.test(c)||ext==='pdf'?['fdoc','#C8261E','PDF']:/sheet|excel|csv/.test(c)||/^(xlsx?|csv)$/.test(ext)?['fsheet','#1E7A4C',ext||'XLS']:/presentation|powerpoint/.test(c)||/^pptx?$/.test(ext)?['slides','#C2410C',ext||'PPT']:/word|document/.test(c)||/^docx?$/.test(ext)?['fdoc','#2756B8',ext||'DOC']:['file','#56616B',ext||'ARCH'];
+  return `<span class="rtile" style="--tc:${T[1]}" aria-hidden="true">${ic(T[0])}<b>${esc(T[2].toUpperCase().slice(0,4))}</b></span>`}
 function evLinks(e){const url=e.kind==='link'?(/^https:\/\//.test(e.url||'')?e.url:''):(e.assetId?blobUrl(e.assetId):'');if(!url)return '';
-  if(e.kind==='link')return `<a class="btn lt sm" href="${esc(url)}" target="_blank" rel="noopener">🔗 Abrir</a>`;
+  if(e.kind==='link')return `<a class="btn lt sm" href="${esc(url)}" target="_blank" rel="noopener">${ic('link')}Abrir</a>`;
   const dl=window.__SBMODE?url+'?download='+encodeURIComponent(e.orig||e.name||'evidencia'):url;
-  return `<a class="btn lt sm" href="${esc(url)}" target="_blank" rel="noopener">👁 Ver</a><a class="btn lt sm" href="${esc(dl)}" ${window.__SBMODE?'':`download="${esc(e.orig||e.name||'')}"`} rel="noopener">⬇ Descargar</a>`}
+  return `<a class="btn lt sm" href="${esc(url)}" target="_blank" rel="noopener">${ic('eye')}Ver</a><a class="btn lt sm" href="${esc(dl)}" ${window.__SBMODE?'':`download="${esc(e.orig||e.name||'')}"`} rel="noopener">${ic('download')}Descargar</a>`}
 function repoFile(e){const a=AMAP[(e.acts||[])[0]];
-  return `<li class="rfile"><span class="ri" aria-hidden="true">${evIco(e)}</span><div class="rn"><b>${esc(e.name)}</b><small>${e.orig?esc(e.orig)+' · ':''}${e.size?fmtB(e.size)+' · ':''}subido ${fmtT(e.at)}${e.v>1?' · v'+esc(e.v):''}${a?' · acción '+esc(a.id):''}</small></div>${evPill(evState(e))}
-  <div class="ra">${evLinks(e)}${a?`<button class="btn lt sm" data-open="${a.id}">📋 Ficha</button>`:''}${canDel(e)?`<button class="btn bad sm" data-a="evdel" data-e="${esc(e.id)}" aria-label="Eliminar ${esc(e.name)}">🗑</button>`:''}</div></li>`}
+  return `<li class="rfile">${evIco(e)}<div class="rn"><b>${esc(e.name)}</b><small>${e.orig?esc(e.orig)+' · ':''}${e.size?fmtB(e.size)+' · ':''}subido ${fmtT(e.at)}${e.v>1?' · v'+esc(e.v):''}${a?' · acción '+esc(a.id):''}</small></div>${evPill(evState(e))}
+  <div class="ra">${evLinks(e)}${a?`<button class="btn lt sm" data-open="${a.id}">${ic('list')}Ficha</button>`:''}${canDel(e)?`<button class="btn sm rdel" data-a="evdel" data-e="${esc(e.id)}" aria-label="Eliminar ${esc(e.name)}" title="Eliminar">${ic('trash')}</button>`:''}</div></li>`}
 function repoView(){
   const mine=myProg(),q=RPF.q.trim().toLowerCase();
   let L=Object.entries(S.ev).map(([id,e])=>({id,...e})).filter(e=>!e.archived);
@@ -1689,20 +1709,20 @@ function repoView(){
   const tot=L.reduce((s,e)=>s+(e.size||0),0);
   let h=`<h2 class="h2">🗄 Repositorio de evidencias <small>${L.length} archivos y enlaces · ${fmtB(tot)} · carpetas por licenciatura e indicador</small></h2>
   <div class="fil"><input type="search" data-rpf="q" placeholder="🔍 Buscar en todo el repositorio: nombre, archivo, indicador, acción…" value="${esc(RPF.q)}" aria-label="Buscar en el repositorio">
-  <button class="btn lt sm" data-a="rall" data-k="1">📂 Abrir todas</button><button class="btn lt sm" data-a="rall" data-k="0">📁 Cerrar todas</button></div>`;
+  <button class="btn lt sm" data-a="rall" data-k="1">${ic('expand')}Abrir todas</button><button class="btn lt sm" data-a="rall" data-k="0">${ic('collapse')}Cerrar todas</button></div>`;
   progs.forEach(p=>{
     const PL=L.filter(e=>e.prog===p);
     const inds=[...new Set(ACTS.filter(a=>a.prog===p).map(ikey).concat(PL.map(e=>e.ind)))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
     const pk='p:'+p,po=q?PL.length>0:(RPF.open[pk]??(p===mine));
     if(q&&!PL.length)return;
-    h+=`<section class="rfold" style="--pc:var(--${p})"><button type="button" class="rhead" data-a="rtog" data-k="${pk}" aria-expanded="${po}"><span>${po?'📂':'📁'}</span><b>${p}</b><span class="rsub">${esc(PROGS[p]?PROGS[p].n||'':'')}</span><span class="rcount">${PL.length}</span></button>`;
+    h+=`<section class="rfold" style="--pc:var(--${p})"><button type="button" class="rhead" data-a="rtog" data-k="${pk}" aria-expanded="${po}"><span class="rchev">${ic('chev')}</span><span class="rfi">${ic(po?'folderOpen':'folder')}</span><b>${p}</b><span class="rsub">${esc(PROGS[p]?PROGS[p].n||'':'')}</span><span class="rcount">${PL.length}</span></button>`;
     if(po){
       h+='<div class="rbody">';
       inds.forEach(i=>{
         const IL=PL.filter(e=>e.ind===i).sort((a,b)=>b.at-a.at);if(q&&!IL.length)return;
         const ik='i:'+p+':'+i,io=q?true:!!RPF.open[ik];const act=ACTS.find(a=>a.prog===p&&ikey(a)===i);
-        h+=`<div class="rsubf"><button type="button" class="rhead2" data-a="rtog" data-k="${ik}" aria-expanded="${io}"><span>${io?'📂':'📁'}</span>Indicador <b>${esc(i)}</b>${act?`<span class="rsub">${esc(act.tit||'')}</span>`:''}<span class="rcount ${IL.length?'':'z'}">${IL.length}</span></button>`;
-        if(io)h+=`<ul class="rlist">${IL.map(repoFile).join('')||'<li class="rempty">Carpeta vacía.</li>'}${act&&canUp(p)?`<li><button class="btn pri sm" data-a="repoup" data-act="${act.id}">＋ Subir evidencia aquí</button></li>`:''}</ul>`;
+        h+=`<div class="rsubf"><button type="button" class="rhead2" data-a="rtog" data-k="${ik}" aria-expanded="${io}"><span class="rchev">${ic('chev')}</span><span class="rfi">${ic(io?'folderOpen':'folder')}</span><span class="rind">Indicador <b>${esc(i)}</b></span>${act?`<span class="rsub">${esc(act.tit||'')}</span>`:''}<span class="rcount ${IL.length?'':'z'}">${IL.length}</span></button>`;
+        if(io)h+=`<ul class="rlist">${IL.map(repoFile).join('')||`<li class="rempty">${ic('folder')}Carpeta vacía: aún no hay evidencias para este indicador.</li>`}${act&&canUp(p)?`<li><button class="btn pri sm" data-a="repoup" data-act="${act.id}">${ic('plus')}Subir evidencia aquí</button></li>`:''}</ul>`;
         h+='</div>';
       });
       h+='</div>';
