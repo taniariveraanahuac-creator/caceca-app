@@ -105,6 +105,7 @@ a.btn{text-decoration:none}
 .rind{white-space:nowrap}
 .rfile{transition:border-color .15s,box-shadow .15s}.rfile:hover{border-color:var(--lineI);box-shadow:0 1px 0 var(--line)}
 .btn>.ic{margin-right:.35em}.rdel{background:transparent;border:1px solid color-mix(in srgb,var(--bad) 45%,transparent);color:var(--bad)}.rdel:hover{background:var(--bad);color:#fff}.rdel>.ic:only-child{margin:0}
+.st-upd{background:#FFF1E6;color:#9A3A00;border-color:#F5C9A8}[data-theme=dark] .st-upd{background:#3A2010;color:#FF9A5C;border-color:#5A3218}
 .rcat{display:flex;align-items:center;gap:8px;padding:12px 14px 4px 30px;font-size:11.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);border-top:1px solid var(--line2)}
 .rcat span{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:999px;background:var(--pc);color:#fff;font-size:11px;letter-spacing:0}
 .rsug{margin:4px 14px 8px 52px;padding:10px 12px;border-radius:var(--r2);background:color-mix(in srgb,var(--pc) 6%,var(--card));border:1px dashed color-mix(in srgb,var(--pc) 40%,transparent)}
@@ -980,7 +981,7 @@ function chkOk(e){const L=(EVT[e.tipo]||EVT.OTRO)[1];return L.every((x,i)=>e.chk
 function missing(a){
   const w=W(a.id),m=[];
   const ms=mins(a);ms.forEach((x,i)=>{if(!(w.chk&&w.chk[i]))m.push('Mínimo sin marcar: '+x)});
-  const own=evsOf(a.id),conf=sharedFor(a).filter(e=>w.conf&&w.conf[e.id]);
+  const own=evsOf(a.id).filter(e=>!e.upd),conf=sharedFor(a).filter(e=>w.conf&&w.conf[e.id]);
   if(!own.length&&!conf.length)m.push('Falta al menos una evidencia (propia o compartida confirmada)');
   own.forEach(e=>{if(!metaOk(e))m.push('Metadatos incompletos en '+e.name);if(!chkOk(e))m.push('Checklist del tipo sin completar en '+e.name)});
   sharedFor(a).forEach(e=>{if(e.share==='b'&&w.conf&&w.conf[e.id]&&!w.conf[e.id].annex)m.push('Falta tu anexo propio para la evidencia compartida '+e.name)});
@@ -1507,7 +1508,7 @@ function evCard(e,ed,ro){
    ${!metaOk(e)?'<div class="al late" style="margin-top:4px">Metadatos incompletos</div>':''}${!chkOk(e)?'<div class="al a1">Checklist del tipo incompleto</div>':''}
    ${rv&&rv.com?`<div class="${st==='Aprobada'?'okbox':'warnbox'}" style="margin-top:6px;font-size:12.5px">👑 ${esc(rv.com)}</div>`:''}
    ${e.resp?`<div class="infobox" style="margin-top:6px;font-size:12.5px">Respuesta a la observación: ${esc(e.resp)}</div>`:''}</div>
-   <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${evPill(st)}
+   <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${evBadge(e)}
    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${safe?`<a class="btn lt sm" href="${esc(safe)}" target="_blank" rel="noopener">${e.kind==='link'?'🔗 Abrir enlace':'⬇ Descargar'}</a>`:''}${e.kind!=='link'&&safe?`<button class="btn lt sm" data-a="prev" data-e="${esc(e.id)}" aria-expanded="${PREV.has(e.id)}">${PREV.has(e.id)?'Ocultar':'👁 Vista previa'}</button>`:''}
    ${ed&&!ro?`<button class="btn lt sm" data-a="newv" data-e="${esc(e.id)}">⤴ Nueva versión</button><button class="btn lt sm" data-a="editev" data-e="${esc(e.id)}">✎ Metadatos</button><button class="btn lt sm" data-a="arch" data-e="${esc(e.id)}">🗄 Archivar</button>`:''}${canDel(e)?`<button class="btn sm rdel" data-a="evdel" data-e="${esc(e.id)}">${ic('trash')}Eliminar</button>`:''}
    ${canReviewEv()?`<button class="btn ok sm" data-a="evrev" data-e="${esc(e.id)}" data-d="Aprobada">✅ Aprobar</button><button class="btn warn sm" data-a="evrev" data-e="${esc(e.id)}" data-d="Observada">↩ Observar</button><button class="btn bad sm" data-a="evrev" data-e="${esc(e.id)}" data-d="Rechazada">✕ Rechazar</button>`:''}</div></div></div>
@@ -1515,6 +1516,7 @@ function evCard(e,ed,ro){
    ${prev?`<div class="prev">${prev}</div>`:''}</div>`;
 }
 const PREV=new Set();
+const evBadge=e=>{const st=evState(e);return e.upd&&st==='Pendiente de revisión'?'<span class="pill st-upd" title="Evidencia de la evaluación 2025: hay que actualizarla con la del seguimiento">⟳ Actualizar</span>':evPill(st)};
 const evPill=st=>st==='Pendiente de revisión'?'<span class="pill st-Entregada">Por revisar</span>':pill(st);
 
 /* ===== FORMULARIO DE CARGA ===== */
@@ -1598,7 +1600,7 @@ async function upSubmit(){
       else addHist(a.id,'Evidencia cargada: '+name);
       audit('Subió evidencia',id,a.prog,name);
     }else if(u.mode==='ver'){
-      const old=S.ev[u.evId];const e={...old,...meta,versions:[...(old.versions||[]),{v:old.v||1,name:old.name,assetId:old.assetId||'',url:old.url||'',at:old.at,by:old.by||''}],v:(old.v||1)+1,name,kind:u.kind,assetId:up?up.id:'',url:u.kind==='link'?u.link:'',orig:u.kind==='file'?u.file.name:'',ctype:up?up.contentType:'',size:up?up.sizeBytes:0,at:now,by:UID||'',resp:(u.resp||'').trim()};
+      const old=S.ev[u.evId];const e={...old,...meta,upd:false,versions:[...(old.versions||[]),{v:old.v||1,name:old.name,assetId:old.assetId||'',url:old.url||'',at:old.at,by:old.by||''}],v:(old.v||1)+1,name,kind:u.kind,assetId:up?up.id:'',url:u.kind==='link'?u.link:'',orig:u.kind==='file'?u.file.name:'',ctype:up?up.contentType:'',size:up?up.sizeBytes:0,at:now,by:UID||'',resp:(u.resp||'').trim()};
       await save('ev/'+u.evId,e);S.ev[u.evId]=e;addHist(a.id,'Nueva versión v'+e.v+': '+name);audit('Nueva versión',u.evId,a.prog,name);
     }else{
       const old=S.ev[u.evId];const e={...old,...meta,name:old.name};await save('ev/'+u.evId,e);S.ev[u.evId]=e;audit('Editó metadatos',u.evId,a.prog,old.name);
@@ -1612,7 +1614,7 @@ async function saveWork(id,w,txt){if(txt)w.hist=[...(w.hist||[]),{at:Date.now(),
 /* ===== VISTAS DE PROGRAMA ===== */
 function evRow(e,showProg){
   const a=AMAP[(e.acts||[])[0]];const st=evState(e);
-  return `<tr class="${a?'click':''}" ${a?`data-open="${a.id}" tabindex="0"`:''}><td>${showProg?ptag(e.prog)+' ':''}<span class="nm" style="font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(e.name)}</span><div style="font-size:12px;color:var(--mut)">${esc(e.desc||'')}</div></td><td>${esc((EVT[e.tipo]||EVT.OTRO)[0])}</td><td>${esc(e.ind)}</td><td>${fmt(e.fecha)}</td><td>${esc(e.responsable||'')}</td><td>${e.share?esc(shareName(e.share)):''}</td><td>v${esc(e.v||1)}</td><td>${evPill(st)}</td></tr>`;
+  return `<tr class="${a?'click':''}" ${a?`data-open="${a.id}" tabindex="0"`:''}><td>${showProg?ptag(e.prog)+' ':''}<span class="nm" style="font-family:ui-monospace,Menlo,monospace;font-size:12px">${esc(e.name)}</span><div style="font-size:12px;color:var(--mut)">${esc(e.desc||'')}</div></td><td>${esc((EVT[e.tipo]||EVT.OTRO)[0])}</td><td>${esc(e.ind)}</td><td>${fmt(e.fecha)}</td><td>${esc(e.responsable||'')}</td><td>${e.share?esc(shareName(e.share)):''}</td><td>v${esc(e.v||1)}</td><td>${evBadge(e)}</td></tr>`;
 }
 function evTable(list,key,showProg){
   const lim=LIM[key]||60;
@@ -1640,7 +1642,7 @@ function comentView(p){
 /* ===== REVISIÓN (LÍDER) ===== */
 let RF={prog:'',per:'',tipo:'',age:''},RSEL=new Set();
 function revQueue(){
-  return Object.entries(S.ev).map(([id,e])=>({id,...e})).filter(e=>!e.archived&&evState(e)==='Pendiente de revisión');
+  return Object.entries(S.ev).map(([id,e])=>({id,...e})).filter(e=>!e.archived&&!e.upd&&evState(e)==='Pendiente de revisión');
 }
 function revisionView(){
   let L=revQueue().filter(e=>(!RF.prog||e.prog===RF.prog)&&(!RF.tipo||e.tipo===RF.tipo)&&(!RF.per||(e.acts||[]).some(id=>perOf(id).some(p=>p.id===RF.per))));
@@ -1731,7 +1733,7 @@ function evLinks(e){const url=e.kind==='link'?(/^https:\/\//.test(e.url||'')?e.u
   const dl=window.__SBMODE?url+'?download='+encodeURIComponent(e.orig||e.name||'evidencia'):url;
   return `<a class="btn lt sm" href="${esc(url)}" target="_blank" rel="noopener">${ic('eye')}Ver</a><a class="btn lt sm" href="${esc(dl)}" ${window.__SBMODE?'':`download="${esc(e.orig||e.name||'')}"`} rel="noopener">${ic('download')}Descargar</a>`}
 function repoFile(e){const a=AMAP[(e.acts||[])[0]];
-  return `<li class="rfile">${evIco(e)}<div class="rn"><b>${esc(e.name)}</b><small>${e.orig?esc(e.orig)+' · ':''}${e.size?fmtB(e.size)+' · ':''}subido ${fmtT(e.at)}${e.v>1?' · v'+esc(e.v):''}${a?' · acción '+esc(a.id):''}</small></div>${evPill(evState(e))}
+  return `<li class="rfile">${evIco(e)}<div class="rn"><b>${esc(e.name)}</b><small>${e.orig?esc(e.orig)+' · ':''}${e.size?fmtB(e.size)+' · ':''}${e.upd?'cargada desde Ligas CACECA 2025':'subido '+fmtT(e.at)}${e.v>1?' · v'+esc(e.v):''}${a?' · acción '+esc(a.id):''}</small></div>${evBadge(e)}
   <div class="ra">${evLinks(e)}${a?`<button class="btn lt sm" data-open="${a.id}">${ic('list')}Ficha</button>`:''}${canDel(e)?`<button class="btn sm rdel" data-a="evdel" data-e="${esc(e.id)}" aria-label="Eliminar ${esc(e.name)}" title="Eliminar">${ic('trash')}</button>`:''}</div></li>`}
 function repoView(){
   const mine=myProg(),q=RPF.q.trim().toLowerCase();
