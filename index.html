@@ -908,6 +908,7 @@ const S={keys:{},settings:{},periods:{},groups:{},catalog:{},work:{},rev:{},ev:{
 let DB=null,USER=null,ASSETS=null,DLS=null,UID=null,CAN_ADMIN=false,IS_OWNER=false;
 let SESS=null; // {role:'LIDER'|'LECTURA'|prog, prog}
 let VIEW='inicio', VPROG=null, LOADED={}, LAST_SAVE=0;
+if(/^#repositorio$/i.test(location.hash||''))VIEW='repo';
 let ACTS=[],AMAP={};
 function rebuild(){
   ACTS=[];PK.forEach(p=>{const c=S.catalog[p];const base=(c&&Array.isArray(c.acts)&&c.acts.length)?c.acts:ACTS_BASE.filter(a=>a.prog===p);ACTS.push(...base)});
@@ -2093,12 +2094,12 @@ function teamCard(k,big){const p=TEAM[k];
    ${p.mail?`<p class="tm-c">${ICO.mail}<span>${esc(p.mail)}</span></p>`:''}${p.ext?`<p class="tm-c">${ICO.phone}<span>ext. ${esc(p.ext)}</span></p>`:''}</div></article>`}
 
 /* ===== EVENTOS ===== */
-function go(v,pop){if(!pop&&(v!==VIEW||LDVIEW)){try{history.pushState({v:v},'')}catch(_){}}LDVIEW=false;VIEW=v;LIM={};render();window.scrollTo({top:0})}
+function go(v,pop){if(!pop&&(v!==VIEW||LDVIEW)){try{history.pushState({v:v},'',v==='repo'?'#repositorio':location.pathname+location.search)}catch(_){}}LDVIEW=false;VIEW=v;LIM={};render();window.scrollTo({top:0})}
 function homeV(){return isAud()?'revision':'inicio'}
 function navList(){return isLeader()?NAVS.LIDER:isAud()?NAVS.AUD:isRead()?NAVS.LECTURA:NAVS.PROG}
 function crumb(){const h=homeV();if(!SESS||VIEW===h)return '';const L=navList(),cur=L.find(x=>x[0]===VIEW),home=L.find(x=>x[0]===h);
   return `<nav class="crumb" aria-label="Ubicación"><button type="button" data-v2="${h}">← ${home?home[1].replace(/^\S+\s/,''):'Inicio'}</button><span aria-hidden="true">›</span><b>${cur?cur[1].replace(/^\S+\s/,''):''}</b></nav>`}
-try{history.replaceState({v:'inicio'},'')}catch(_){}
+try{history.replaceState({v:VIEW},'')}catch(_){}
 window.addEventListener('popstate',e=>{const s=e.state||{};if(typeof OPEN!=='undefined'&&OPEN){try{closeAct()}catch(_){}}
   if(s.ld){LDVIEW=true;render();window.scrollTo(0,0);return}LDVIEW=false;if(s.v)go(s.v,true);else{render()}});
 document.addEventListener('keydown',e=>{const g=e.target.closest&&e.target.closest('.gohome');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();g.click()}});
