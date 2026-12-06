@@ -66,6 +66,20 @@ a{color:var(--info)}
 .nav button:hover{color:var(--ink)}
 .nav button.on{color:var(--ink);font-weight:600;border-color:var(--or)}
 .nav button .b{background:var(--bad);color:#fff;border-radius:var(--r2);font-size:11px;padding:0 5px;margin-left:5px;font-weight:700}
+.rfold{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--pc);border-radius:var(--r);margin:0 0 10px}
+.rhead,.rhead2{display:flex;align-items:center;gap:10px;width:100%;background:none;border:0;padding:12px 14px;text-align:left;font-size:15px}
+.rhead b{font-family:var(--serif);font-size:17px;color:var(--pc)}
+.rhead2{padding:9px 14px 9px 30px;font-size:14px;border-top:1px solid var(--line2)}
+.rhead:hover,.rhead2:hover{background:var(--soft)}
+.rsub{color:var(--mut);font-size:13px;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rcount{margin-left:auto;background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:0 9px;font-size:12px;font-weight:700}
+.rcount.z{opacity:.5}
+.rlist{list-style:none;margin:0;padding:4px 14px 12px 52px;display:flex;flex-direction:column;gap:6px}
+.rfile{display:flex;align-items:center;gap:10px;flex-wrap:wrap;border:1px solid var(--line2);border-radius:var(--r2);padding:8px 10px;background:var(--bg)}
+.rfile .ri{font-size:20px}.rfile .rn{flex:1;min-width:200px}.rfile .rn b{display:block;font-family:ui-monospace,Menlo,monospace;font-size:12.5px;word-break:break-all}
+.rfile .rn small{color:var(--mut);font-size:12px}.rfile .ra{display:flex;gap:6px;flex-wrap:wrap}
+.rempty{color:var(--mut);font-size:13px;padding:4px 0}
+@media (max-width:640px){.rlist{padding-left:14px}.rhead2{padding-left:16px}}
 .gohome{cursor:pointer;border-radius:var(--r2)}.gohome:hover{opacity:.85}
 .crumb{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--mut);margin:0 0 12px}
 .crumb button{background:var(--card);border:1px solid var(--line);border-radius:var(--r2);padding:5px 10px;font-weight:600;color:var(--ink)}
@@ -746,6 +760,14 @@ window.SUPABASE_ANON_KEY = "sb_publishable_q3EChsgLTKJUg9IPOF_XxA_OSsnpmbh";
       });
     }
   };
+  assets.remove = function (ids) {
+    ids = (ids || []).filter(Boolean);
+    if (!ids.length) return Promise.resolve(0);
+    return sb.storage.from(BUCKET).remove(ids).then(function (r) {
+      if (r.error) throw mapErr(r.error);
+      return (r.data || []).length;
+    });
+  };
   window.BLOB_BASE = URL_ + '/storage/v1/object/public/' + BUCKET + '/';
 
   /* ---------- Identidad y permisos ---------- */
@@ -975,7 +997,7 @@ function editWork(id,patch,ms){
 function sub(col,key,cb){
   const t=setTimeout(()=>{if(!LOADED[key]){LOADED[key]='slow';render()}},10000);
   DB.collection(col).onSnapshot(s=>{
-    clearTimeout(t);const o={};s.docs.forEach(d=>{if(d.exists)o[d.id]=d.data()});S[key]=o;LOADED[key]=true;cb&&cb();schedule();
+    clearTimeout(t);const o={};s.docs.forEach(d=>{if(d.exists){const x=d.data();if(!(key==='ev'&&x&&x.deleted))o[d.id]=x}});S[key]=o;LOADED[key]=true;cb&&cb();schedule();
   },e=>{clearTimeout(t);LOADED[key]='err';schedule()});
 }
 let RT=null;function schedule(){clearTimeout(RT);RT=setTimeout(()=>{render();
@@ -1154,10 +1176,10 @@ function repartoCard(){const has=Object.keys(KV).length;
 
 /* ===== RENDER PRINCIPAL ===== */
 const NAVS={
- LIDER:[['inicio','📊 Dashboard'],['revision','🔍 Revisión'],['periodos','🗓 Periodos'],['plan','📋 Plan completo'],['comunes','🔗 Evidencias comunes'],['biblio','📚 Biblioteca'],['compara','⚖️ Comparativo'],['carpeta','🗂 Carpeta de visita'],['comunica','✉ Comunicación'],['buzon','📥 Buzón'],['gestion','⚙️ Gestión']],
- PROG:[['inicio','🏠 Inicio'],['periodo','🗓 Periodo actual'],['plan','📋 Mi plan completo'],['misev','📎 Mis evidencias'],['compartidas','🔗 Compartidas conmigo'],['buzon','📥 Buzón'],['coment','💬 Comentarios de la Líder']],
- LECTURA:[['inicio','📊 Dashboard'],['biblio','📚 Evidencias aprobadas'],['compara','⚖️ Comparativo']],
- AUD:[['revision','🔍 Revisión de evidencias'],['biblio','📚 Biblioteca'],['plan','📋 Plan completo'],['compara','⚖️ Comparativo'],['buzon','📥 Buzón']]};
+ LIDER:[['inicio','📊 Dashboard'],['revision','🔍 Revisión'],['periodos','🗓 Periodos'],['plan','📋 Plan completo'],['comunes','🔗 Evidencias comunes'],['biblio','📚 Biblioteca'],['repo','🗄 Repositorio'],['compara','⚖️ Comparativo'],['carpeta','🗂 Carpeta de visita'],['comunica','✉ Comunicación'],['buzon','📥 Buzón'],['gestion','⚙️ Gestión']],
+ PROG:[['inicio','🏠 Inicio'],['periodo','🗓 Periodo actual'],['plan','📋 Mi plan completo'],['misev','📎 Mis evidencias'],['repo','🗄 Repositorio'],['compartidas','🔗 Compartidas conmigo'],['buzon','📥 Buzón'],['coment','💬 Comentarios de la Líder']],
+ LECTURA:[['inicio','📊 Dashboard'],['biblio','📚 Evidencias aprobadas'],['repo','🗄 Repositorio'],['compara','⚖️ Comparativo']],
+ AUD:[['revision','🔍 Revisión de evidencias'],['biblio','📚 Biblioteca'],['repo','🗄 Repositorio'],['plan','📋 Plan completo'],['compara','⚖️ Comparativo'],['buzon','📥 Buzón']]};
 let LIM={};
 function header(){
   const who=!SESS?'':isLeader()?'👑 Líder del proyecto':SESS.role==='AUD'?'🛡 Auditora de evidencias':SESS.role==='OBS'?'🔭 Observador de evidencias':isRead()?'👁 Lectura':`🎓 Coordinación ${SESS.role}`;
@@ -1195,7 +1217,7 @@ function render(){
   const banner=slow.length?`<div class="warnbox" style="margin-bottom:12px">⚠ Algunos datos no se han podido cargar todavía (${slow.join(', ')}). Lo que ves puede estar desactualizado.</div>`:'';
   const P=VPROG||myProg();
   if(isAud()&&VIEW==='inicio')VIEW='revision';
-  const V={inicio:()=>isLeader()||isRead()?dashGlobal():dashProg(P),revision:revisionView,periodos:periodsView,plan:()=>planView((isLeader()||isAud())&&!VPROG?null:P),comunes:comunesView,biblio:biblioView,compara:comparaView,carpeta:carpetaView,comunica:commView,gestion:gestionView,
+  const V={inicio:()=>isLeader()||isRead()?dashGlobal():dashProg(P),revision:revisionView,periodos:periodsView,plan:()=>planView((isLeader()||isAud())&&!VPROG?null:P),comunes:comunesView,biblio:biblioView,repo:repoView,compara:comparaView,carpeta:carpetaView,comunica:commView,gestion:gestionView,
     periodo:()=>periodoView(P),misev:()=>misEvView(P),compartidas:()=>compView(P),coment:()=>comentView(P),buzon:buzonView};
   const ae=document.activeElement,keep=ae&&m.contains(ae)?(ae.id?'#'+ae.id:['fl','bf','rf','cf','rsel','gown','glv','pst'].map(k=>ae.dataset&&ae.dataset[k]!==undefined?`[data-${k}="${ae.dataset[k]}"]`:'').find(Boolean)):null;
   const caret=keep&&typeof ae.selectionStart==='number'?[ae.selectionStart,ae.selectionEnd]:null;
@@ -1435,7 +1457,7 @@ function evCard(e,ed,ro){
    ${e.resp?`<div class="infobox" style="margin-top:6px;font-size:12.5px">Respuesta a la observación: ${esc(e.resp)}</div>`:''}</div>
    <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${evPill(st)}
    <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${safe?`<a class="btn lt sm" href="${esc(safe)}" target="_blank" rel="noopener">${e.kind==='link'?'🔗 Abrir enlace':'⬇ Descargar'}</a>`:''}${e.kind!=='link'&&safe?`<button class="btn lt sm" data-a="prev" data-e="${esc(e.id)}" aria-expanded="${PREV.has(e.id)}">${PREV.has(e.id)?'Ocultar':'👁 Vista previa'}</button>`:''}
-   ${ed&&!ro?`<button class="btn lt sm" data-a="newv" data-e="${esc(e.id)}">⤴ Nueva versión</button><button class="btn lt sm" data-a="editev" data-e="${esc(e.id)}">✎ Metadatos</button><button class="btn lt sm" data-a="arch" data-e="${esc(e.id)}">🗄 Archivar</button>`:''}
+   ${ed&&!ro?`<button class="btn lt sm" data-a="newv" data-e="${esc(e.id)}">⤴ Nueva versión</button><button class="btn lt sm" data-a="editev" data-e="${esc(e.id)}">✎ Metadatos</button><button class="btn lt sm" data-a="arch" data-e="${esc(e.id)}">🗄 Archivar</button>`:''}${canDel(e)?`<button class="btn bad sm" data-a="evdel" data-e="${esc(e.id)}">🗑 Eliminar</button>`:''}
    ${canReviewEv()?`<button class="btn ok sm" data-a="evrev" data-e="${esc(e.id)}" data-d="Aprobada">✅ Aprobar</button><button class="btn warn sm" data-a="evrev" data-e="${esc(e.id)}" data-d="Observada">↩ Observar</button><button class="btn bad sm" data-a="evrev" data-e="${esc(e.id)}" data-d="Rechazada">✕ Rechazar</button>`:''}</div></div></div>
    ${(e.versions||[]).length?`<details style="margin-top:6px;font-size:12px"><summary>Historial de versiones (${e.versions.length})</summary>${e.versions.map(x=>`<div>v${esc(x.v)} · ${esc(x.name)} · ${fmtT(x.at)} ${x.assetId?`<a href="${blobUrl(esc(x.assetId))}" target="_blank" rel="noopener">descargar</a>`:x.url&&/^https:\/\//.test(x.url)?`<a href="${esc(x.url)}" target="_blank" rel="noopener">abrir</a>`:''}</div>`).join('')}</details>`:''}
    ${prev?`<div class="prev">${prev}</div>`:''}</div>`;
@@ -1642,6 +1664,66 @@ function biblioView(){
   <select data-bf="ind" aria-label="Indicador"><option value="">Todos los indicadores</option>${inds.map(i=>`<option ${BF.ind===i?'selected':''}>${esc(i)}</option>`).join('')}</select>
   <select data-bf="tipo" aria-label="Tipo"><option value="">Todos los tipos</option>${Object.entries(EVT).map(([k,v])=>`<option value="${k}" ${BF.tipo===k?'selected':''}>${v[0]}</option>`).join('')}</select>
   ${isRead()?'':`<select data-bf="st" aria-label="Estado"><option value="">Todos los estados</option>${['Pendiente de revisión','Aprobada','Observada','Rechazada'].map(s=>`<option ${BF.st===s?'selected':''}>${s}</option>`).join('')}<option value="__arch" ${BF.st==='__arch'?'selected':''}>🗄 Archivadas</option></select>`}</div>${evTable(L,'biblio',true)}`;
+}
+
+/* ===== REPOSITORIO ===== */
+let RPF={q:'',open:{}};
+const fmtB=n=>n>=1048576?(n/1048576).toFixed(1)+' MB':n>=1024?Math.round(n/1024)+' KB':(n||0)+' B';
+function canDel(e){if(!SESS||isRead()||isAud())return false;if(isLeader())return true;return myProg()===e.prog&&evState(e)!=='Aprobada'}
+function evIco(e){const c=e.ctype||'',n=(e.orig||'').toLowerCase();return e.kind==='link'?'🔗':/^image\//.test(c)?'🖼':/^video\//.test(c)?'🎞':/pdf/.test(c)||/\.pdf$/.test(n)?'📕':/sheet|excel|csv/.test(c)||/\.(xlsx?|csv)$/.test(n)?'📊':/presentation|powerpoint/.test(c)||/\.pptx?$/.test(n)?'📽':/word|document/.test(c)||/\.docx?$/.test(n)?'📝':'📄'}
+function evLinks(e){const url=e.kind==='link'?(/^https:\/\//.test(e.url||'')?e.url:''):(e.assetId?blobUrl(e.assetId):'');if(!url)return '';
+  if(e.kind==='link')return `<a class="btn lt sm" href="${esc(url)}" target="_blank" rel="noopener">🔗 Abrir</a>`;
+  const dl=window.__SBMODE?url+'?download='+encodeURIComponent(e.orig||e.name||'evidencia'):url;
+  return `<a class="btn lt sm" href="${esc(url)}" target="_blank" rel="noopener">👁 Ver</a><a class="btn lt sm" href="${esc(dl)}" ${window.__SBMODE?'':`download="${esc(e.orig||e.name||'')}"`} rel="noopener">⬇ Descargar</a>`}
+function repoFile(e){const a=AMAP[(e.acts||[])[0]];
+  return `<li class="rfile"><span class="ri" aria-hidden="true">${evIco(e)}</span><div class="rn"><b>${esc(e.name)}</b><small>${e.orig?esc(e.orig)+' · ':''}${e.size?fmtB(e.size)+' · ':''}subido ${fmtT(e.at)}${e.v>1?' · v'+esc(e.v):''}${a?' · acción '+esc(a.id):''}</small></div>${evPill(evState(e))}
+  <div class="ra">${evLinks(e)}${a?`<button class="btn lt sm" data-open="${a.id}">📋 Ficha</button>`:''}${canDel(e)?`<button class="btn bad sm" data-a="evdel" data-e="${esc(e.id)}" aria-label="Eliminar ${esc(e.name)}">🗑</button>`:''}</div></li>`}
+function repoView(){
+  const mine=myProg(),q=RPF.q.trim().toLowerCase();
+  let L=Object.entries(S.ev).map(([id,e])=>({id,...e})).filter(e=>!e.archived);
+  if(isRead())L=L.filter(e=>evState(e)==='Aprobada');
+  if(q)L=L.filter(e=>[e.name,e.desc,e.orig,e.ind,e.responsable,e.prog,(e.acts||[]).join(' ')].join(' ').toLowerCase().includes(q));
+  const progs=mine?[mine,...PK.filter(p=>p!==mine)]:PK.slice();
+  const canUp=p=>!isRead()&&!isAud()&&(isLeader()||p===mine);
+  const tot=L.reduce((s,e)=>s+(e.size||0),0);
+  let h=`<h2 class="h2">🗄 Repositorio de evidencias <small>${L.length} archivos y enlaces · ${fmtB(tot)} · carpetas por licenciatura e indicador</small></h2>
+  <div class="fil"><input type="search" data-rpf="q" placeholder="🔍 Buscar en todo el repositorio: nombre, archivo, indicador, acción…" value="${esc(RPF.q)}" aria-label="Buscar en el repositorio">
+  <button class="btn lt sm" data-a="rall" data-k="1">📂 Abrir todas</button><button class="btn lt sm" data-a="rall" data-k="0">📁 Cerrar todas</button></div>`;
+  progs.forEach(p=>{
+    const PL=L.filter(e=>e.prog===p);
+    const inds=[...new Set(ACTS.filter(a=>a.prog===p).map(ikey).concat(PL.map(e=>e.ind)))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'es',{numeric:true}));
+    const pk='p:'+p,po=q?PL.length>0:(RPF.open[pk]??(p===mine));
+    if(q&&!PL.length)return;
+    h+=`<section class="rfold" style="--pc:var(--${p})"><button type="button" class="rhead" data-a="rtog" data-k="${pk}" aria-expanded="${po}"><span>${po?'📂':'📁'}</span><b>${p}</b><span class="rsub">${esc(PROGS[p]?PROGS[p].n||'':'')}</span><span class="rcount">${PL.length}</span></button>`;
+    if(po){
+      h+='<div class="rbody">';
+      inds.forEach(i=>{
+        const IL=PL.filter(e=>e.ind===i).sort((a,b)=>b.at-a.at);if(q&&!IL.length)return;
+        const ik='i:'+p+':'+i,io=q?true:!!RPF.open[ik];const act=ACTS.find(a=>a.prog===p&&ikey(a)===i);
+        h+=`<div class="rsubf"><button type="button" class="rhead2" data-a="rtog" data-k="${ik}" aria-expanded="${io}"><span>${io?'📂':'📁'}</span>Indicador <b>${esc(i)}</b>${act?`<span class="rsub">${esc(act.tit||'')}</span>`:''}<span class="rcount ${IL.length?'':'z'}">${IL.length}</span></button>`;
+        if(io)h+=`<ul class="rlist">${IL.map(repoFile).join('')||'<li class="rempty">Carpeta vacía.</li>'}${act&&canUp(p)?`<li><button class="btn pri sm" data-a="repoup" data-act="${act.id}">＋ Subir evidencia aquí</button></li>`:''}</ul>`;
+        h+='</div>';
+      });
+      h+='</div>';
+    }
+    h+='</section>';
+  });
+  if(q&&!L.length)h+='<div class="empty" style="padding:20px"><b>Sin resultados.</b> Prueba con otra palabra.</div>';
+  return h;
+}
+async function delEvidence(id){
+  const ev=S.ev[id];if(!ev||!canDel({...ev,id}))return;
+  const nv=(ev.versions||[]).length;
+  if(!(await askConfirm('¿Eliminar esta evidencia?',`«${ev.name}» se borrará del repositorio${ev.kind==='link'?'':' junto con su archivo'}${nv?` y sus ${nv} versiones anteriores`:''}. Esto no se puede deshacer. Si solo quieres que deje de contar, usa «Archivar».`,'Sí, eliminar','Cancelar')))return;
+  const ids=[ev.assetId,...(ev.versions||[]).map(v=>v.assetId)].filter(Boolean);
+  let removed=null;
+  if(ids.length&&ASSETS&&typeof ASSETS.remove==='function'){try{removed=await ASSETS.remove(ids)}catch(_){removed=-1}}
+  try{await save('ev/'+id,{deleted:true,at:Date.now(),by:UID||'',name:ev.name,prog:ev.prog})}catch(_){toast('No se pudo eliminar. Inténtalo de nuevo.',1);return}
+  delete S.ev[id];
+  (ev.acts||[]).forEach(a=>{if(AMAP[a])addHist(a,'Eliminó evidencia '+ev.name)});
+  audit('Eliminó evidencia',id,ev.prog,ev.name);
+  toast(!ids.length||removed===ids.length?'🗑 Evidencia eliminada.':removed===null?'🗑 Evidencia eliminada del repositorio.':'🗑 Evidencia eliminada del repositorio, pero el archivo no se pudo borrar del almacén (revisa los permisos de borrado en Supabase).',removed!==null&&ids.length&&removed!==ids.length?1:0);
+  if(OPEN)drawAct();render();
 }
 
 /* ===== COMPARATIVO ===== */
@@ -2079,6 +2161,10 @@ document.addEventListener('click',async e=>{
     if(ev.prog===a.prog){const e2={...ev,acts:[...new Set([...(ev.acts||[]),a.id])]};await save('ev/'+eid,e2);S.ev[eid]=e2;addHist(a.id,'Reutilizó evidencia '+ev.name)}
     else{const w={...W(a.id)};w.conf={...(w.conf||{}),[eid]:{at:Date.now(),by:UID||''}};await saveWork(a.id,w,'Reutilizó evidencia compartida '+ev.name)}
     audit('Reutilizó evidencia',eid,a.prog,ev.name);UP=null;toast('Evidencia vinculada');drawAct();return}
+  case 'evdel':await delEvidence(b.dataset.e);return;
+  case 'rtog':{const k=b.dataset.k;const cur=b.getAttribute('aria-expanded')==='true';RPF.open[k]=!cur;render();const n=document.querySelector(`[data-a=rtog][data-k="${k}"]`);n&&n.focus({preventScroll:true});return}
+  case 'rall':{const o=b.dataset.k==='1';PK.forEach(p=>{RPF.open['p:'+p]=o;ACTS.filter(a=>a.prog===p).forEach(a=>{RPF.open['i:'+p+':'+ikey(a)]=o})});render();return}
+  case 'repoup':{const id=b.dataset.act;openAct(id);UP=upDefaults(AMAP[id],'new');drawAct();setTimeout(()=>{$('#upbox')&&$('#upbox').scrollIntoView({behavior:'smooth'})},60);return}
   case 'arch':{const ev=S.ev[b.dataset.e];if(!ev)return;
     if(!(await askConfirm('¿Archivar esta evidencia?',`«${ev.name}» dejará de contar para la acción. Seguirá en la biblioteca (filtro Archivadas) y en la bitácora: no se borra.`,'Archivar evidencia','Conservar')))return;
     const e2={...ev,archived:true,archAt:Date.now()};await save('ev/'+b.dataset.e,e2).catch(()=>{});S.ev[b.dataset.e]=e2;addHist(OPEN,'Archivó evidencia '+ev.name);audit('Archivó evidencia',b.dataset.e,ev.prog,ev.name);toast('Evidencia archivada. Puedes consultarla en Biblioteca › Archivadas.');drawAct();return}
@@ -2138,6 +2224,7 @@ document.addEventListener('keydown',e=>{
 document.addEventListener('input',e=>{
   const t=e.target;
   if(t.dataset.fl){F[t.dataset.fl]=t.value;if(t.type==='search'){clearTimeout(window._ft);window._ft=setTimeout(()=>{render();const s=$('[data-fl=q]');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}},250)}return}
+  if(t.dataset.rpf==='q'){RPF.q=t.value;clearTimeout(window._rt);window._rt=setTimeout(()=>{render();const s=$('[data-rpf=q]');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}},250);return}
   if(t.dataset.bf==='q'){BF.q=t.value;clearTimeout(window._bt);window._bt=setTimeout(()=>{render();const s=$('[data-bf=q]');if(s){s.focus();s.setSelectionRange(s.value.length,s.value.length)}},250);return}
   if(t.dataset.u&&UP){if(t.type==='checkbox')return;UP[t.dataset.u]=t.value;if(t.dataset.u==='tipo'){UP.chk={};drawAct()}else if(t.dataset.u==='fecha'){const nb=$('.namebox');nb&&(nb.textContent=propName(AMAP[OPEN],UP))}return}
   if(t.id==='cmout'){CM.out=t.value;return}
